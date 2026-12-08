@@ -662,16 +662,12 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
 .split--photoRight { grid-template-columns: .8fr 1.3fr; }
 .split--photoRight .split__art { order: 2; align-items: center; justify-content: center; }
 .pfig img { max-height: 74vh; }
-/* slide 3: one department grows at a time, never past 'Install' */
-.stagger-list--grow .sl-city--first { font-size: clamp(30px, 3.9vw, 54px); font-weight: 800; }
-.stagger-list--grow .sl-city--dept { display: inline-block; transform-origin: left center; font-size: clamp(20px, 2.4vw, 34px); }
-.slide.is-active .stagger-list--grow li:nth-child(2) .sl-city { animation: dept-grow 2.2s var(--ease) 2.2s both; }
-.slide.is-active .stagger-list--grow li:nth-child(3) .sl-city { animation: dept-grow 2.2s var(--ease) 4.4s both; }
-.slide.is-active .stagger-list--grow li:nth-child(4) .sl-city { animation: dept-grow 2.2s var(--ease) 6.6s both; }
-@keyframes dept-grow { 0% { transform: scale(1); color: var(--navy); } 22%, 78% { transform: scale(1.38); color: var(--red); } 100% { transform: scale(1); color: var(--navy); } }
+/* slide 3: the subtitle is the big line, still smaller than 'Install' */
+.eyebrow--sub { font-family: var(--display); font-weight: 800; font-style: normal; text-transform: none; letter-spacing: -.01em; color: var(--red); font-size: clamp(24px, 2.4vw, 34px); margin: 1.2vh 0 1.6vh; }
 /* climb: low to high */
 .climb { display: flex; align-items: center; gap: 2vw; margin-top: 3vh; width: min(92vw, 1180px); }
 .climb__f { margin: 0; flex: 1; min-width: 0; border: 2px solid var(--navy); border-radius: 8px; overflow: hidden; background: #fff; box-shadow: 0 22px 50px rgba(20,25,60,.2); }
+.climb--pair { gap: 2.4vw; }
 .climb__f img { display: block; width: 100%; height: 38vh; object-fit: cover; }
 .climb__f figcaption { padding: 1.2vh 1vw; font-family: var(--display); font-weight: 800; color: var(--navy); font-size: clamp(15px, 1.7vw, 24px); text-align: center; }
 .climb__f figcaption b { display: block; color: var(--red); font-size: .55em; letter-spacing: .16em; text-transform: uppercase; margin-bottom: .3vh; }
@@ -743,12 +739,12 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     <div class="content content--mid-left">
       <div class="eyebrow eyebrow--red reveal-fade">Part 1 &middot; Before Fusion</div>
       <h2 class="display display--navy display--xl reveal-fade" data-delay="1">Learning the Business.</h2>
-      <p class="eyebrow eyebrow--muted reveal-fade" data-delay="1">One department at a time.</p>
-      <ul class="stagger-list stagger-list--spine stagger-list--big stagger-list--grow">
-        <li><span class="sl-city sl-city--first">Install</span></li>
-        <li><span class="sl-city sl-city--dept">The art department</span></li>
-        <li><span class="sl-city sl-city--dept">Purchasing</span></li>
-        <li><span class="sl-city sl-city--dept">Production management</span></li>
+      <p class="eyebrow--sub reveal-fade" data-delay="1">One department at a time.</p>
+      <ul class="stagger-list stagger-list--spine stagger-list--big">
+        <li><span class="sl-city">Install</span></li>
+        <li><span class="sl-city">The art department</span></li>
+        <li><span class="sl-city">Purchasing</span></li>
+        <li><span class="sl-city">Production management</span></li>
       </ul>
     </div>
   </section>
@@ -850,7 +846,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
       <div class="vs reveal-fade" data-delay="2">
         <div class="vs__side"><div class="vs__who">Me</div><div class="vs__want">Growth</div><div class="vs__sub">Larger projects, more expansion</div></div>
         <div class="vs__mid">vs.</div>
-        <div class="vs__side"><div class="vs__who">Bob</div><div class="vs__want">Custom &amp; art glass</div><div class="vs__sub">The craft side of the business</div></div>
+        <div class="vs__side"><div class="vs__who">Bob</div><div class="vs__want">Custom art and glass</div><div class="vs__sub">The craft side of the business</div></div>
       </div>
     </div>
   </section>
@@ -875,39 +871,21 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s12" data-year="2005" data-title="Selling Kinslo and Back to MSI">
-    <div class="bg bg--paper"></div>
-    <div class="dotgrid dotgrid--light"></div>
-    <div class="split split--photoRight">
-      <div class="split__text">
-        <div class="eyebrow eyebrow--red reveal-fade">Part 1 &middot; Before Fusion</div>
-        <h2 class="display display--navy display--ent reveal-fade" data-delay="1">Selling Kinslo.<br>Back to MSI.</h2>
-        
-        <p class="caption caption--dark caption--xl reveal-fade" data-delay="3">We sold Kinslo for $2.5 million. In 2006 I went back to MSI and hit $1 million in sales my first year.</p>
-      </div>
-      <div class="split__art">
-        <figure class="pfig reveal-fade" data-delay="2"><img data-img="sale" alt="Loren at his MSI desk beneath a $1,000,000 in sales banner"></figure>
-      </div>
-    </div>
-  </section>
-
-  <section class="slide" id="s13" data-year="2006" data-title="We Can Do This">
+  <section class="slide" id="s12" data-year="2006" data-title="Back to MSI">
     <div class="bg bg--deep"></div>
     <div class="dotgrid"></div>
-    <div class="split split--photoRight">
-      <div class="split__text">
-        <div class="eyebrow eyebrow--red reveal-fade">Part 1 &middot; Before Fusion</div>
-        <h2 class="display display--white display--ent reveal-fade" data-delay="1">&ldquo;We Can<br>Do This.&rdquo;</h2>
-        
-        <p class="caption caption--xl reveal-fade" data-delay="3">After my million-dollar year, my commission structure was changed. I was placed beside Dave, and together we decided we could build the model better.</p>
-      </div>
-      <div class="split__art">
-        <figure class="pfig reveal-fade" data-delay="2"><img data-img="whiteboard" alt="Loren and Dave talking in a cubicle beside a whiteboard with a plan"></figure>
+    <div class="content content--top content--chart">
+      <div class="eyebrow eyebrow--red reveal-fade">Part 1 &middot; Before Fusion</div>
+      <h2 class="display display--white display--chart reveal-fade" data-delay="1">Back to MSI. &ldquo;We Can Do This.&rdquo;</h2>
+      <p class="caption caption--xl reveal-fade" data-delay="2" style="max-width:900px">After selling Kinslo I returned in 2006 and hit $1 million in sales my first year. Then my commission structure was changed. I was placed beside Dave, and together we decided we could build the model better.</p>
+      <div class="climb climb--pair">
+        <figure class="climb__f reveal-fade" data-delay="3"><img data-img="sale" alt="Loren at his MSI desk beneath a $1,000,000 in sales banner"><figcaption><b>2006</b>$1 million in sales</figcaption></figure>
+        <figure class="climb__f reveal-fade" data-delay="4"><img data-img="whiteboard" alt="Loren and Dave talking beside a whiteboard with a plan"><figcaption><b>Beside Dave</b>&ldquo;We can do this.&rdquo;</figcaption></figure>
       </div>
     </div>
   </section>
 
-  <section class="slide" id="s14" data-year="2006" data-title="The Beginning">
+  <section class="slide" id="s13" data-year="2006" data-title="The Beginning">
     <div class="bg bg--paper"></div>
     <div class="split">
       <div class="split__text">
@@ -923,7 +901,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s15" data-year="2006" data-title="The Fusion Name">
+  <section class="slide" id="s14" data-year="2006" data-title="The Fusion Name">
     <div class="bg bg--paper"></div>
     <div class="dotgrid dotgrid--light"></div>
     <div class="content content--center">
@@ -934,7 +912,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s16" data-year="2007" data-title="Empty Warehouse">
+  <section class="slide" id="s15" data-year="2007" data-title="Empty Warehouse">
     <div class="bg bg--deep"></div>
     <div class="content content--center">
       <div class="eyebrow eyebrow--red reveal-fade">April 2007 &middot; The Beginning</div>
@@ -955,7 +933,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s17" data-year="2009" data-title="Great Recession">
+  <section class="slide" id="s16" data-year="2009" data-title="Great Recession">
     <div class="bg bg--photo kenburns" data-bg="recession"></div>
     <div class="scrim scrim--bottom"></div>
     <div class="content content--bottom-left">
@@ -966,7 +944,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s18" data-year="2010" data-title="First Remote Location">
+  <section class="slide" id="s17" data-year="2010" data-title="First Remote Location">
     <div class="bg bg--deep"></div>
     <div class="split split--photoRight">
       <div class="split__text">
@@ -979,7 +957,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s19" data-year="2012" data-title="Bought Our New Home">
+  <section class="slide" id="s18" data-year="2012" data-title="Bought Our New Home">
     <div class="bg bg--deep"></div>
     <div class="content content--center">
       <div class="year-hero reveal-fade">2012</div>
@@ -991,7 +969,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s20" data-year="2012" data-title="Serving Leader">
+  <section class="slide" id="s19" data-year="2012" data-title="Serving Leader">
     <div class="bg bg--deep"></div>
     <div class="split">
       <div class="split__text">
@@ -1007,7 +985,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s21" data-year="2011" data-title="Recognition">
+  <section class="slide" id="s20" data-year="2011" data-title="Recognition">
     <div class="bg bg--deep"></div>
     <div class="split">
       <div class="split__text">
@@ -1023,7 +1001,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s22" data-year="2014" data-title="Expansion">
+  <section class="slide" id="s21" data-year="2014" data-title="Expansion">
     <div class="bg bg--paper"></div>
     <div class="dotgrid dotgrid--light"></div>
     <div class="expansion-numeral">05</div>
@@ -1048,7 +1026,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s23" data-year="2016" data-title="The Grind">
+  <section class="slide" id="s22" data-year="2016" data-title="The Grind">
     <div class="bg bg--deep"></div>
     <div class="content content--center">
       <div class="tracked-label reveal-fade">The Grind</div>
@@ -1057,7 +1035,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s24" data-year="2017" data-title="Entrepreneur of the Year">
+  <section class="slide" id="s23" data-year="2017" data-title="Entrepreneur of the Year">
     <div class="bg bg--deep"></div>
     <div class="gold-ring"></div>
     <div class="content content--center">
@@ -1071,7 +1049,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s25" data-year="2018" data-title="Strengthening Our Foundation">
+  <section class="slide" id="s24" data-year="2018" data-title="Strengthening Our Foundation">
     <div class="bg bg--paper"></div>
     <div class="split">
       <div class="split__text">
@@ -1084,7 +1062,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s26" data-year="2019" data-title="Expansion By Acquisition">
+  <section class="slide" id="s25" data-year="2019" data-title="Expansion By Acquisition">
     <div class="bg bg--paper"></div>
     <div class="split split--photoRight">
       <div class="split__text">
@@ -1096,7 +1074,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s27" data-year="2020" data-title="Target 20M">
+  <section class="slide" id="s26" data-year="2020" data-title="Target 20M">
     <div class="bg bg--deep"></div>
     <div class="gold-ring gold-ring--subtle"></div>
     <div class="content content--center">
@@ -1108,7 +1086,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s28" data-year="2020" data-title="Covid Era">
+  <section class="slide" id="s27" data-year="2020" data-title="Covid Era">
     <div class="bg bg--deep"></div>
     <div class="content content--center">
       <p class="stack-line stack-line--2 reveal-fade">MARCH 2020</p>
@@ -1118,7 +1096,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s29" data-year="2023" data-title="Back To The Grind">
+  <section class="slide" id="s28" data-year="2023" data-title="Back To The Grind">
     <div class="bg bg--deep"></div>
     <div class="content content--top-left">
       <h2 class="display display--white reveal-fade">Back to the Grind &mdash; Continued Growing Strong.</h2>
@@ -1131,7 +1109,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s30" data-year="2025" data-title="Search For A Partner">
+  <section class="slide" id="s29" data-year="2025" data-title="Search For A Partner">
     <div class="bg bg--photo kenburns" data-bg="building"></div>
     <div class="scrim scrim--full"></div>
     <div class="content content--center">
@@ -1141,7 +1119,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s31" data-year="2026" data-title="PE Expansion">
+  <section class="slide" id="s30" data-year="2026" data-title="PE Expansion">
     <div class="bg bg--deep"></div>
     <div class="content content--top">
       <div class="eyebrow eyebrow--ice reveal-fade">2026</div>
@@ -1165,7 +1143,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s32" data-year="2026" data-title="Cracks In Our Foundation">
+  <section class="slide" id="s31" data-year="2026" data-title="Cracks In Our Foundation">
     <div class="bg bg--deep"></div>
     <div class="content content--center">
       <img class="crack-img crack-img--big reveal-shake" data-img="crack" alt="">
@@ -1175,7 +1153,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s33" data-year="2026" data-title="My Suggested Solution">
+  <section class="slide" id="s32" data-year="2026" data-title="My Suggested Solution">
     <div class="bg bg--photo kenburns" data-bg="belief"></div>
     <div class="scrim scrim--full"></div>
     <div class="content content--center">
@@ -1186,7 +1164,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s34" data-year="2026" data-title="The Full Org Chart">
+  <section class="slide" id="s33" data-year="2026" data-title="The Full Org Chart">
     <div class="bg bg--deep"></div>
     <div class="dotgrid"></div>
     <div class="content content--top">
@@ -1201,7 +1179,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s35" data-year="2020" data-title="Why Hanson Capital Exists">
+  <section class="slide" id="s34" data-year="2020" data-title="Why Hanson Capital Exists">
     <div class="bg bg--paper"></div>
     <div class="dotgrid dotgrid--light"></div>
     <div class="content content--top content--chart">
@@ -1216,7 +1194,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s36" data-year="2026" data-title="Fusion Sign &amp; Design">
+  <section class="slide" id="s35" data-year="2026" data-title="Fusion Sign &amp; Design">
     <div class="bg bg--deep"></div>
     <div class="dotgrid"></div>
     <div class="split">
@@ -1237,7 +1215,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s37" data-year="2026" data-title="Fusion Group CA">
+  <section class="slide" id="s36" data-year="2026" data-title="Fusion Group CA">
     <div class="bg bg--deep"></div>
     <div class="dotgrid"></div>
     <div class="split">
@@ -1258,7 +1236,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s38" data-year="2026" data-title="Fusion Group NV">
+  <section class="slide" id="s37" data-year="2026" data-title="Fusion Group NV">
     <div class="bg bg--deep"></div>
     <div class="dotgrid"></div>
     <div class="split">
@@ -1279,7 +1257,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s39" data-year="2026" data-title="Fusion Group CO">
+  <section class="slide" id="s38" data-year="2026" data-title="Fusion Group CO">
     <div class="bg bg--deep"></div>
     <div class="dotgrid"></div>
     <div class="split">
@@ -1300,7 +1278,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s40" data-year="2026" data-title="Fusion Group OK">
+  <section class="slide" id="s39" data-year="2026" data-title="Fusion Group OK">
     <div class="bg bg--deep"></div>
     <div class="dotgrid"></div>
     <div class="split">
@@ -1321,7 +1299,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s41" data-year="2026" data-title="Fusion Development">
+  <section class="slide" id="s40" data-year="2026" data-title="Fusion Development">
     <div class="bg bg--deep"></div>
     <div class="dotgrid"></div>
     <div class="split">
@@ -1342,7 +1320,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s42" data-year="2026" data-title="Fusion Graphics">
+  <section class="slide" id="s41" data-year="2026" data-title="Fusion Graphics">
     <div class="bg bg--deep"></div>
     <div class="dotgrid"></div>
     <div class="split">
@@ -1363,7 +1341,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s43" data-year="2026" data-title="City Wide Signs">
+  <section class="slide" id="s42" data-year="2026" data-title="City Wide Signs">
     <div class="bg bg--deep"></div>
     <div class="dotgrid"></div>
     <div class="split">
@@ -1384,7 +1362,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s44" data-year="2026" data-title="70 Striker">
+  <section class="slide" id="s43" data-year="2026" data-title="70 Striker">
     <div class="bg bg--deep"></div>
     <div class="dotgrid"></div>
     <div class="split">
@@ -1405,7 +1383,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s45" data-year="2026" data-title="Schoolhouse Daycare">
+  <section class="slide" id="s44" data-year="2026" data-title="Schoolhouse Daycare">
     <div class="bg bg--deep"></div>
     <div class="dotgrid"></div>
     <div class="split">
@@ -1426,7 +1404,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s46" data-year="2026" data-title="Investment Portfolio">
+  <section class="slide" id="s45" data-year="2026" data-title="Investment Portfolio">
     <div class="bg bg--deep"></div>
     <div class="dotgrid"></div>
     <div class="split">
@@ -1447,7 +1425,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s47" data-year="2026" data-title="Chase Equities">
+  <section class="slide" id="s46" data-year="2026" data-title="Chase Equities">
     <div class="bg bg--deep"></div>
     <div class="dotgrid"></div>
     <div class="split">
@@ -1468,7 +1446,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s48" data-year="2026" data-title="The Full Picture">
+  <section class="slide" id="s47" data-year="2026" data-title="The Full Picture">
     <div class="bg bg--deep"></div>
     <div class="dotgrid"></div>
     <div class="content content--top">
@@ -1483,7 +1461,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s49" data-year="2026" data-title="Consulting">
+  <section class="slide" id="s48" data-year="2026" data-title="Consulting">
     <div class="bg bg--paper"></div>
     <div class="dotgrid dotgrid--light"></div>
     <div class="content content--center">
@@ -1495,7 +1473,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s50" data-year="2026" data-title="Management">
+  <section class="slide" id="s49" data-year="2026" data-title="Management">
     <div class="bg bg--paper"></div>
     <div class="dotgrid dotgrid--light"></div>
     <div class="content content--center">
@@ -1507,7 +1485,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s51" data-year="2026" data-title="Investment">
+  <section class="slide" id="s50" data-year="2026" data-title="Investment">
     <div class="bg bg--paper"></div>
     <div class="dotgrid dotgrid--light"></div>
     <div class="content content--center">
@@ -1519,7 +1497,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s52" data-year="2026" data-title="The Resource Bench">
+  <section class="slide" id="s51" data-year="2026" data-title="The Resource Bench">
     <div class="bg bg--deep"></div>
     <div class="dotgrid"></div>
     <div class="content content--center">
@@ -1530,7 +1508,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s53" data-year="2026" data-title="Who This Is For">
+  <section class="slide" id="s52" data-year="2026" data-title="Who This Is For">
     <div class="bg bg--paper"></div>
     <div class="dotgrid dotgrid--light"></div>
     <div class="content content--top content--chart">
@@ -1545,7 +1523,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s54" data-year="2026" data-title="Our Pillars">
+  <section class="slide" id="s53" data-year="2026" data-title="Our Pillars">
     <div class="bg bg--deep"></div>
     <div class="scanbeam"></div>
     <div class="content content--center">
@@ -1559,7 +1537,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s55" data-year="2026" data-title="A Private Equity with Heart">
+  <section class="slide" id="s54" data-year="2026" data-title="A Private Equity with Heart">
     <div class="bg bg--deep"></div>
     <div class="gold-ring"></div><div class="gold-ring gold-ring--subtle"></div>
     <div class="content content--center">
@@ -1569,7 +1547,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
     </div>
   </section>
 
-  <section class="slide" id="s56" data-year="2026" data-title="How Can We Help?">
+  <section class="slide" id="s55" data-year="2026" data-title="How Can We Help?">
     <div class="bg bg--deep"></div>
     <div class="scanbeam"></div>
     <div class="content content--center">
@@ -1586,7 +1564,7 @@ body.on-paper .nav-arrow { background: rgba(31,44,92,.08); color: rgba(31,44,92,
   <button id="prevBtn" class="nav-arrow nav-arrow--prev" aria-label="Previous slide">&#10094;</button>
   <button id="nextBtn" class="nav-arrow nav-arrow--next" aria-label="Next slide">&#10095;</button>
 
-  <div id="counter"><span id="counterCur">01</span> / <span id="counterTotal">56</span></div>
+  <div id="counter"><span id="counterCur">01</span> / <span id="counterTotal">55</span></div>
 
   <div id="rail">
     <div class="rail__track"></div>
@@ -1649,53 +1627,52 @@ var IMGS = {"logo": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAADAgAAAaLCAYAA
  "s7": "I started Kinslo out of a storage unit. The business plan was on a napkin, and the money was a maxed-out ten-thousand-dollar credit card.",
  "s8": "We grew into a warehouse in Santa Ana, making mirrors, shower enclosures, and custom glass.",
  "s9": "We developed a proprietary glasswall system, and thanks to what I learned in architectural sales, we got it specified by architects.",
- "s10": "As Kinslo took on larger projects, my partner Bob and I wanted different things. I wanted growth and expansion. Bob wanted to focus on custom and art glass. [CONFIRM: Bob's last name and wording, if you want to name him on screen.]",
+ "s10": "As Kinslo took on larger projects, my partner Bob and I wanted different things. I wanted growth and expansion. Bob wanted to focus on custom art and glass. [CONFIRM: Bob's last name and wording, if you want to name him on screen.]",
  "s11": "I spent a full year restructuring our financials and learning EBITDA with an exit-focused CPA and tax firm. The value of the business went from roughly one million dollars to a two-and-a-half million dollar sale.",
- "s12": "We sold Kinslo for two and a half million dollars. In 2006 I went back to MSI and did a million dollars in sales my first year. [CONFIRM: the year Kinslo sold.]",
- "s13": "After that million-dollar year at MSI, my commission structure was changed. I was placed in the cubicle next to Dave. Working side by side, we decided we could build this model better ourselves.",
- "s14": "Dave and I are sitting in our cubicles, working late at night at another sign company, and I said to him, 'You know we can do this right.' From that moment forward, Fusion was born. That was November 2006.",
- "s15": "We fused a group of remarkably talented people, each bringing years of signage experience and expertise, into one unified team. That fusion is where our name comes from.",
- "s16": "We started out of an empty warehouse and had twelve people follow us from our last company. We started from invoice number 001, and started from the ground up. Today we're at approximately sales order number twelve thousand.",
- "s17": "2009, the building industry collapsed, and ninety percent of our clients were shutting down and going bankrupt. We had to pivot immediately \u2014 gathered all our employees and told them either they take a pay cut, or we're in jeopardy of closing the doors. Everyone was all in to do whatever it takes to save Fusion. At that moment, we diversified our business model and went after different industries. The next few years were extremely difficult, and they really made us who we are today.",
- "s18": "2010, we opened Colorado Springs, our first remote division. A builder client said, 'If you can do what you do out here, you can have the entire project.' Banning Lewis Ranch. So we rolled up our sleeves, made the trips back and forth, and Colorado Springs was born.",
- "s19": "Five years later, in 2012, we moved into our corporate office on Columbia \u2014 where we're still at today. We focused hard on management skills and training our upper management around our leadership philosophy.",
- "s20": "That philosophy is based on the Serving Leader book. I think everybody has to read this book to really understand what Fusion culture is about. Who in this room has read this book? Raise your hand.",
- "s21": "2011, the local paper reached out to do a story on our success.",
- "s22": "2012, we opened our Las Vegas division. 2014, we opened Manteca. 2016, we opened up Phoenix.",
- "s23": "We continued to grind and build toward our new model. Eventually the building industry came back, and at that point we were stronger than ever \u2014 ready to dominate.",
- "s24": "In 2017, we received a call letting us know we'd been nominated for Entrepreneur of the Year. I laughed and said no \u2014 I thought it was a sales pitch. It turned out to be the real thing: Spirit of the Entrepreneur, alongside 800 of the best business leaders in the Inland Empire.",
- "s25": "2018, we broke ground on a new home for our Colorado Springs location \u2014 an 8,000 sq. ft. building custom-fit to our needs.",
- "s26": "2019, we made our first acquisition \u2014 Dodge Signs in Denver, our largest competitor in that market. First time we learned how to fold a company into Fusion's culture and systems.",
- "s27": "2020, we were on track for our best year ever \u2014 a $20M target in gross sales. That would have been the biggest milestone in our company's history.",
- "s28": "Unfortunately, in March of 2020, our world fell apart overnight. We pivoted instantly, became an essential business, and manufactured safety barriers and health signage across every division to keep our people employed.",
- "s29": "Over the next two years we rebuilt to pre-pandemic momentum: Pierce Signs in 2022, Loren Industries in 2023, Arrow Signs in 2025 \u2014 and kept growing strong.",
- "s30": "By 2025 we'd built Fusion bigger than we could manage alone. We found Osceola Capital \u2014 young, hungry, aligned with our values. March 2025, we became their flagship platform.",
- "s31": "Fast forward to 2026 \u2014 four more acquisitions: TRS, Baker, SE Lights, National. With this fast growth, I have concerns about our foundation having cracks.",
- "s32": "I believe this can be a problem. And like I tell all my managers \u2014 if you bring me a problem, you'd better bring me a solution. [DELIVERY: slow down here \u2014 this is the pivot point of the talk.]",
- "s33": "Our leadership and experience can strengthen our foundation for future growth \u2014 but without action, we risk losing the culture we've built over the past twenty years. Does anyone else share this concern? [DELIVERY: this is the emotional climax \u2014 land the line, then pause.] I proposed adding regional leadership. Osceola rejected it, and that pointed me toward building out Hanson Capital.",
- "s34": "This is the full structure. Hanson Capital sits above every entity and every property branch. Over the next several slides I'll walk through each piece.",
- "s35": "Hanson Capital started in 2020. It is the holding company that gives my entities structure, and you can see all of it here. But it is also built on thirty years of experience, and the opportunity to help other owners. [CONFIRM: exact wording of the purpose.]",
- "s36": "Fusion Sign & Design is the operating company we started in 2006. Today it covers Los Angeles, Oklahoma, SoCal, Nevada, Colorado Springs, NorCal, Denver, and Casa Grande.",
- "s37": "Fusion Group CA holds the California properties. [CONFIRM: list the properties to show on this slide.]",
- "s38": "Fusion Group NV holds the Nevada properties. [CONFIRM: list the properties to show on this slide.]",
- "s39": "Fusion Group CO owns the Colorado Springs building, the one we built from the ground up in 2018.",
- "s40": "Fusion Group OK owns the Oklahoma building.",
- "s41": "Fusion Development is the development entity and has its own role in the structure. [CONFIRM: what Fusion Development does, so this slide can say it in one line.]",
- "s42": "Fusion Graphics is our graphics entity, and it supports the rest of the portfolio. [CONFIRM: one line on what it does.]",
- "s43": "City Wide Signs is its own entity, with 70 Striker underneath it. [CONFIRM: the City Wide Signs story and strategic purpose.]",
- "s44": "70 Striker sits under City Wide Signs, and Infusion sits underneath it. [CONFIRM: what Infusion is, for the audience.]",
- "s45": "Schoolhouse Daycare has two locations, Dauchy number one and Dauchy number two. It is also the example I use later to show what Hanson Capital does for an owner.",
- "s46": "This is the investment portfolio, with the holdings and the investment experience that go with it. [CONFIRM: what to say about the holdings.]",
- "s47": "Chase Equities holds the Havasu property.",
- "s48": "Now zoom back out. That is the full picture: every entity and every property, all under one structure.",
- "s49": "Consulting. I help owners grow, solve problems, and prepare either for an acquisition or for an exit. Schoolhouse Daycare is the proof example. [CONFIRM: one or two specifics about what we did for Schoolhouse.]",
- "s50": "Management. Financials, banking, insurance, structure, and oversight across the entities. City Wide Signs is the proof example. [CONFIRM: specifics of what we did there.]",
- "s51": "Investment. Private capital, selective opportunities, and long-term ownership. Fusion Graphics is the proof example. [CONFIRM: specifics of what we did there.]",
- "s52": "No owner should do this alone. Behind every owner I work with is a bench of people I trust: a finance consultant, a corporate legal consultant, a CPA, an HR and payroll consultant, a commercial bank, and software development.",
- "s53": "This is for owners who are stuck at a stage and need help getting to the next level. I know where you are: I started in a storage unit with a maxed-out credit card. And I know where you can go: owning multiple businesses.",
- "s54": "Our pillars are simple: good morals, good values, and strong purpose.",
- "s55": "A private equity with heart. I built it for the younger me, the owner who needed guidance and resources that I didn't have.",
- "s56": "So the question is simple: how can we help? Whether you want to grow or exit, I'll bring the tools and resources I spent thirty years developing. Thank you."
+ "s12": "After we sold Kinslo, I went back to MSI in 2006 and did a million dollars in sales my first year. Then my commission structure was changed. I was placed in the cubicle next to Dave, and working side by side we decided we could build this model better ourselves.",
+ "s13": "Dave and I are sitting in our cubicles, working late at night at another sign company, and I said to him, 'You know we can do this right.' From that moment forward, Fusion was born. That was November 2006.",
+ "s14": "We fused a group of remarkably talented people, each bringing years of signage experience and expertise, into one unified team. That fusion is where our name comes from.",
+ "s15": "We started out of an empty warehouse and had twelve people follow us from our last company. We started from invoice number 001, and started from the ground up. Today we're at approximately sales order number twelve thousand.",
+ "s16": "2009, the building industry collapsed, and ninety percent of our clients were shutting down and going bankrupt. We had to pivot immediately \u2014 gathered all our employees and told them either they take a pay cut, or we're in jeopardy of closing the doors. Everyone was all in to do whatever it takes to save Fusion. At that moment, we diversified our business model and went after different industries. The next few years were extremely difficult, and they really made us who we are today.",
+ "s17": "2010, we opened Colorado Springs, our first remote division. A builder client said, 'If you can do what you do out here, you can have the entire project.' Banning Lewis Ranch. So we rolled up our sleeves, made the trips back and forth, and Colorado Springs was born.",
+ "s18": "Five years later, in 2012, we moved into our corporate office on Columbia \u2014 where we're still at today. We focused hard on management skills and training our upper management around our leadership philosophy.",
+ "s19": "That philosophy is based on the Serving Leader book. I think everybody has to read this book to really understand what Fusion culture is about. Who in this room has read this book? Raise your hand.",
+ "s20": "2011, the local paper reached out to do a story on our success.",
+ "s21": "2012, we opened our Las Vegas division. 2014, we opened Manteca. 2016, we opened up Phoenix.",
+ "s22": "We continued to grind and build toward our new model. Eventually the building industry came back, and at that point we were stronger than ever \u2014 ready to dominate.",
+ "s23": "In 2017, we received a call letting us know we'd been nominated for Entrepreneur of the Year. I laughed and said no \u2014 I thought it was a sales pitch. It turned out to be the real thing: Spirit of the Entrepreneur, alongside 800 of the best business leaders in the Inland Empire.",
+ "s24": "2018, we broke ground on a new home for our Colorado Springs location \u2014 an 8,000 sq. ft. building custom-fit to our needs.",
+ "s25": "2019, we made our first acquisition \u2014 Dodge Signs in Denver, our largest competitor in that market. First time we learned how to fold a company into Fusion's culture and systems.",
+ "s26": "2020, we were on track for our best year ever \u2014 a $20M target in gross sales. That would have been the biggest milestone in our company's history.",
+ "s27": "Unfortunately, in March of 2020, our world fell apart overnight. We pivoted instantly, became an essential business, and manufactured safety barriers and health signage across every division to keep our people employed.",
+ "s28": "Over the next two years we rebuilt to pre-pandemic momentum: Pierce Signs in 2022, Loren Industries in 2023, Arrow Signs in 2025 \u2014 and kept growing strong.",
+ "s29": "By 2025 we'd built Fusion bigger than we could manage alone. We found Osceola Capital \u2014 young, hungry, aligned with our values. March 2025, we became their flagship platform.",
+ "s30": "Fast forward to 2026 \u2014 four more acquisitions: TRS, Baker, SE Lights, National. With this fast growth, I have concerns about our foundation having cracks.",
+ "s31": "I believe this can be a problem. And like I tell all my managers \u2014 if you bring me a problem, you'd better bring me a solution. [DELIVERY: slow down here \u2014 this is the pivot point of the talk.]",
+ "s32": "Our leadership and experience can strengthen our foundation for future growth \u2014 but without action, we risk losing the culture we've built over the past twenty years. Does anyone else share this concern? [DELIVERY: this is the emotional climax \u2014 land the line, then pause.] I proposed adding regional leadership. Osceola rejected it, and that pointed me toward building out Hanson Capital.",
+ "s33": "This is the full structure. Hanson Capital sits above every entity and every property branch. Over the next several slides I'll walk through each piece.",
+ "s34": "Hanson Capital started in 2020. It is the holding company that gives my entities structure, and you can see all of it here. But it is also built on thirty years of experience, and the opportunity to help other owners. [CONFIRM: exact wording of the purpose.]",
+ "s35": "Fusion Sign & Design is the operating company we started in 2006. Today it covers Los Angeles, Oklahoma, SoCal, Nevada, Colorado Springs, NorCal, Denver, and Casa Grande.",
+ "s36": "Fusion Group CA holds the California properties. [CONFIRM: list the properties to show on this slide.]",
+ "s37": "Fusion Group NV holds the Nevada properties. [CONFIRM: list the properties to show on this slide.]",
+ "s38": "Fusion Group CO owns the Colorado Springs building, the one we built from the ground up in 2018.",
+ "s39": "Fusion Group OK owns the Oklahoma building.",
+ "s40": "Fusion Development is the development entity and has its own role in the structure. [CONFIRM: what Fusion Development does, so this slide can say it in one line.]",
+ "s41": "Fusion Graphics is our graphics entity, and it supports the rest of the portfolio. [CONFIRM: one line on what it does.]",
+ "s42": "City Wide Signs is its own entity, with 70 Striker underneath it. [CONFIRM: the City Wide Signs story and strategic purpose.]",
+ "s43": "70 Striker sits under City Wide Signs, and Infusion sits underneath it. [CONFIRM: what Infusion is, for the audience.]",
+ "s44": "Schoolhouse Daycare has two locations, Dauchy number one and Dauchy number two. It is also the example I use later to show what Hanson Capital does for an owner.",
+ "s45": "This is the investment portfolio, with the holdings and the investment experience that go with it. [CONFIRM: what to say about the holdings.]",
+ "s46": "Chase Equities holds the Havasu property.",
+ "s47": "Now zoom back out. That is the full picture: every entity and every property, all under one structure.",
+ "s48": "Consulting. I help owners grow, solve problems, and prepare either for an acquisition or for an exit. Schoolhouse Daycare is the proof example. [CONFIRM: one or two specifics about what we did for Schoolhouse.]",
+ "s49": "Management. Financials, banking, insurance, structure, and oversight across the entities. City Wide Signs is the proof example. [CONFIRM: specifics of what we did there.]",
+ "s50": "Investment. Private capital, selective opportunities, and long-term ownership. Fusion Graphics is the proof example. [CONFIRM: specifics of what we did there.]",
+ "s51": "No owner should do this alone. Behind every owner I work with is a bench of people I trust: a finance consultant, a corporate legal consultant, a CPA, an HR and payroll consultant, a commercial bank, and software development.",
+ "s52": "This is for owners who are stuck at a stage and need help getting to the next level. I know where you are: I started in a storage unit with a maxed-out credit card. And I know where you can go: owning multiple businesses.",
+ "s53": "Our pillars are simple: good morals, good values, and strong purpose.",
+ "s54": "A private equity with heart. I built it for the younger me, the owner who needed guidance and resources that I didn't have.",
+ "s55": "So the question is simple: how can we help? Whether you want to grow or exit, I'll bring the tools and resources I spent thirty years developing. Thank you."
 };
 
   // ---- year rail mapping --------------------------------------------------

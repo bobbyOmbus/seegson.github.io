@@ -3,1113 +3,744 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#17A2C6">
-<title>Schoolhouse Daycare — Master List</title>
+<title>SignFlow production schedule</title>
+<meta name="claude:search" content="A web-based production schedule for a sign shop that replaces an Access database. Schedulers enter work orders, see late and rush jobs grouped by due week, route installs and deliveries, track department hours against weekly capacity, attach proofs, message sales and installers, and run WIP, late, close-out and job cost reports. Blue and white business app with a side menu, grouped schedule table, work order panel and install board.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&family=Nunito+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{
-  --ink:#33404F; --ink-soft:#5C6B7C; --muted:#8695A5;
-  --paper:#FDF7EC; --surface:#FFFFFF; --rule:#E9E2D6; --rule-soft:#F4EFE5;
-
-  --sky:#17A2C6; --sky-soft:#DDF3F9; --sky-deep:#0E86A5;
-  --grass:#4FB06C; --grass-soft:#E2F4E7; --grass-deep:#3E9459;
-  --sun:#F6B927; --sun-soft:#FEF3D8; --sun-deep:#A87400;
-  --coral:#F4735C; --coral-soft:#FDE7E2; --coral-deep:#C94D37;
-  --grape:#9271DB; --grape-soft:#EEE8FA; --grape-deep:#6E4EB5;
-
-  --display:'Baloo 2','Trebuchet MS',system-ui,cursive;
-  --body:'Nunito Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
-  --mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,monospace;
-  --r:14px; --shadow:0 1px 2px rgba(51,64,79,.05),0 8px 22px rgba(51,64,79,.08);
-}
-*{box-sizing:border-box}
-html,body{margin:0;padding:0}
-body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+/* ===== Design tokens (engineering datasheet: cobalt, white, black, pale blue zones) ===== */
+:root{color-scheme:light dark;--bg:light-dark(#f6f8fe,#080b16);--panel:light-dark(#fff,#0e1324);--ink:light-dark(#0b0f1a,#e9edf8);--mut:light-dark(#5b6479,#97a1bb);--zone:light-dark(#eef2ff,#141b33);--line:light-dark(#e1e6f4,#222a45);--cob:#1240e0;--cobd:#0b2fb0;--cobt:light-dark(#1240e0,#86a0ff);--late:light-dark(#c8102e,#ff6b7d);--lateb:light-dark(#fdecee,#2c1219);--warn:light-dark(#9a5700,#ffb54d);--warnb:light-dark(#fff3dd,#2a2010);--ok:light-dark(#08774b,#4fd39a);--okb:light-dark(#e3f5ec,#0f2a1f);--sh:0 1px 2px rgba(10,20,60,.06),0 6px 24px rgba(10,20,60,.06)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.1;margin:0;letter-spacing:-.01em}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:3px solid var(--sky);outline-offset:2px;border-radius:6px}
-h1,h2,h3,h4{font-family:var(--display);font-weight:600;margin:0}
-
-/* ---------- masthead ---------- */
-header.mast{background:var(--sky);color:#fff;padding:16px 20px 0}
-.mast-in{max-width:1280px;margin:0 auto}
-.mast-top{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between}
-.brand{font-family:var(--display);font-weight:700;font-size:30px;letter-spacing:-.01em;line-height:1.05}
-.brand span{color:#FFE9A8;font-weight:600}
-.mast-sub{font-size:12px;color:#C9EEF7;margin:3px 0 0;letter-spacing:.03em}
-.mast-acts{display:flex;gap:7px;flex-wrap:wrap}
-.btn{border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:11px;padding:8px 14px;font-weight:700;font-size:14px;transition:.13s}
-.btn:hover{background:var(--rule-soft)}
-.btn-primary{background:var(--grass);border-color:var(--grass);color:#fff}
-.btn-primary:hover{background:var(--grass-deep)}
-.btn-ghost{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.34);color:#fff}
-.btn-ghost:hover{background:rgba(255,255,255,.26)}
-.btn-sm{padding:6px 11px;font-size:13px}
-.btn-xs{padding:4px 9px;font-size:12px;border-radius:9px}
-.btn-danger{color:var(--coral-deep);border-color:#F3CDC4}
-.btn-danger:hover{background:var(--coral-soft)}
-
-/* ---------- ledger ---------- */
-.ledger{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:9px;margin:15px 0 14px}
-.led{background:var(--surface);border-radius:13px;padding:11px 14px;box-shadow:0 3px 10px rgba(51,64,79,.1);border-top:4px solid var(--sky)}
-.led:nth-child(2){border-top-color:var(--grape)}
-.led:nth-child(3){border-top-color:var(--grass)}
-.led:nth-child(4){border-top-color:var(--sun)}
-.led:nth-child(5){border-top-color:var(--coral)}
-.led b{display:block;font-family:var(--mono);font-size:21px;font-weight:600;letter-spacing:-.03em;color:var(--ink)}
-.led i{display:block;font-style:normal;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:3px;font-weight:700}
-.led small{color:var(--muted);font-size:11.5px}
-
-/* ---------- tabs ---------- */
-nav.tabs{background:var(--sky);padding:0 20px;position:relative}
-nav.tabs:after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;
-  background:repeating-linear-gradient(90deg,var(--sun) 0 22px,var(--coral) 22px 44px,var(--grape) 44px 66px,var(--grass) 66px 88px)}
-.tabs-in{max-width:1280px;margin:0 auto;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
-.tabs-in::-webkit-scrollbar{display:none}
-.tab{background:transparent;border:0;border-bottom:4px solid transparent;color:#C9EEF7;padding:11px 14px;font-weight:700;font-size:14px;white-space:nowrap}
-.tab:hover{color:#fff}
-.tab[aria-selected="true"]{color:#fff;border-bottom-color:#fff}
-.tab .cnt{font-family:var(--mono);font-size:11.5px;background:rgba(255,255,255,.22);border-radius:20px;padding:1px 7px;margin-left:6px;font-weight:500}
-.tab[aria-selected="true"] .cnt{background:#fff;color:var(--sky-deep)}
-
-/* ---------- toolbar ---------- */
-.wrap{max-width:1280px;margin:0 auto;padding:18px 20px 24px}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
-.search{flex:1;min-width:180px;position:relative}
-.search input{width:100%;padding:9px 12px 9px 34px;border:1px solid var(--rule);border-radius:11px;background:var(--surface)}
-.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);opacity:.4}
-select.filter{padding:9px 11px;border:1px solid var(--rule);border-radius:11px;background:var(--surface);font-weight:600}
-
-/* ---------- week strip ---------- */
-.week{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:16px}
-.wd{background:var(--surface);border:1px solid var(--rule);border-radius:13px;padding:10px 12px;box-shadow:var(--shadow)}
-.wd.today{border-color:var(--sky);box-shadow:0 0 0 2px var(--sky-soft),var(--shadow)}
-.wd h4{font-size:14px;color:var(--ink-soft);display:flex;justify-content:space-between;align-items:baseline}
-.wd h4 em{font-style:normal;font-family:var(--mono);font-size:19px;color:var(--ink);font-weight:600}
-.wd .split{font-size:11.5px;color:var(--muted);margin-top:2px}
-.wd .staff{font-size:11.5px;margin-top:5px;padding-top:5px;border-top:1px dashed var(--rule);color:var(--ink-soft)}
-.wd .staff b{font-family:var(--mono)}
-
-/* ---------- roster ---------- */
-.roster{display:flex;flex-direction:column;gap:8px}
-.card{background:var(--surface);border:1px solid var(--rule);border-radius:15px;padding:12px 15px;box-shadow:var(--shadow);display:grid;grid-template-columns:auto 1fr auto;gap:13px;align-items:center}
-.card.flagged{border-left:5px solid var(--sun)}
-.avatar{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;font-size:17px;color:#fff;flex-shrink:0}
-.c-main{min-width:0;cursor:pointer}
-.c-name{font-family:var(--display);font-weight:600;font-size:19px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;line-height:1.2}
-.c-meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px;font-size:12.5px;color:var(--muted)}
-.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11.5px;font-weight:700;letter-spacing:.01em}
-.p-ft{background:var(--grass-soft);color:var(--grass-deep)}
-.p-pt{background:var(--rule-soft);color:var(--ink-soft)}
-.p-infant{background:var(--sun-soft);color:var(--sun-deep)}
-.p-pre{background:var(--sky-soft);color:var(--sky-deep)}
-.p-half{background:var(--grape-soft);color:var(--grape-deep)}
-.p-sub{background:var(--coral-soft);color:var(--coral-deep)}
-.p-legacy{background:var(--rule-soft);color:var(--ink-soft);border:1px dashed #CFC3AE}
-.p-change{background:var(--grape-soft);color:var(--grape-deep)}
-.p-allergy{background:var(--coral);color:#fff}
-.c-right{display:flex;align-items:center;gap:14px}
-
-/* ---------- signature: the attendance card ---------- */
-.punch{display:flex;gap:3px}
-.punch button{width:35px;height:39px;border:1.5px solid var(--rule);background:var(--surface);border-radius:10px;font-family:var(--mono);font-size:13px;font-weight:600;color:#B9B0A2;display:flex;align-items:center;justify-content:center;transition:.12s}
-.punch button:hover{border-color:var(--grass);color:var(--grass-deep)}
-.punch button.on{background:var(--grass);border-color:var(--grass);color:#fff}
-.money{text-align:right;min-width:118px;cursor:pointer}
-.money b{font-family:var(--mono);font-size:19px;font-weight:600;display:block;letter-spacing:-.03em}
-.money small{font-size:11px;color:var(--muted);display:block}
-.money .rc{color:var(--coral-deep);font-size:11.5px;font-family:var(--mono)}
-
-.flagnote{grid-column:1/-1;background:var(--sun-soft);border-radius:10px;padding:8px 11px;font-size:12.5px;color:var(--sun-deep);display:flex;gap:7px}
-.empty{background:var(--surface);border:2px dashed var(--rule);border-radius:15px;padding:44px 20px;text-align:center;color:var(--muted)}
-.empty h3{color:var(--ink);margin-bottom:6px;font-size:21px}
-.grouphdr{font-family:var(--display);font-weight:600;font-size:16px;color:var(--ink-soft);margin:18px 0 2px;display:flex;align-items:center;gap:10px}
-.grouphdr:after{content:"";flex:1;height:2px;background:var(--rule);border-radius:2px}
-
-/* ---------- drawer ---------- */
-.scrim{position:fixed;inset:0;background:rgba(51,64,79,.45);opacity:0;pointer-events:none;transition:.2s;z-index:40}
-.scrim.open{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--paper);z-index:50;transform:translateX(100%);transition:transform .24s cubic-bezier(.32,.72,0,1);display:flex;flex-direction:column;box-shadow:-8px 0 34px rgba(51,64,79,.2)}
-.drawer.open{transform:none}
-.dr-head{background:var(--sky);color:#fff;padding:14px 18px 0}
-.dr-title{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.dr-title h2{font-size:21px;display:flex;align-items:center;gap:10px;min-width:0}
-.dr-title .avatar{width:36px;height:36px;font-size:15px;border:2px solid rgba(255,255,255,.5)}
-.dr-sub{font-size:12px;color:#C9EEF7;margin:1px 0 0}
-.dr-tabs{display:flex;gap:2px;margin-top:11px;overflow-x:auto;scrollbar-width:none}
-.dr-tabs::-webkit-scrollbar{display:none}
-.dr-tabs button{background:transparent;border:0;border-bottom:4px solid transparent;color:#C9EEF7;padding:8px 12px;font-weight:700;font-size:14px;white-space:nowrap}
-.dr-tabs button.on{color:#fff;border-bottom-color:#fff}
-.dr-body{flex:1;overflow-y:auto;padding:16px 18px 22px}
-.dr-foot{border-top:1px solid var(--rule);background:var(--surface);padding:11px 16px;display:flex;gap:8px;justify-content:space-between;align-items:center}
-.x{background:transparent;border:0;color:#fff;font-size:26px;line-height:1;padding:0 6px;opacity:.8}
-.x:hover{opacity:1}
-.field{margin-bottom:13px}
-.field label{display:block;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
-.field input,.field select,.field textarea{width:100%;padding:9px 11px;border:1px solid var(--rule);border-radius:11px;background:var(--surface)}
-.field textarea{min-height:58px;resize:vertical}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.seg{display:flex;border:1px solid var(--rule);border-radius:11px;overflow:hidden;background:var(--surface)}
-.seg button{flex:1;border:0;background:transparent;padding:9px 6px;font-size:13.5px;font-weight:700;color:var(--muted);border-right:1px solid var(--rule)}
-.seg button:last-child{border-right:0}
-.seg button.on{background:var(--grass);color:#fff}
-.hint{font-size:12px;color:var(--muted);margin-top:5px}
-.hint b{color:var(--ink)}
-.cardrate{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--sun-soft);border-radius:11px;padding:8px 12px;font-size:12.5px;color:var(--sun-deep);margin-top:7px;font-weight:600}
-.cardrate button{border:0;background:#fff;border-radius:8px;padding:4px 11px;font-size:12px;font-weight:800;color:var(--sun-deep);white-space:nowrap}
-.calc{background:var(--surface);border:1px solid var(--rule);border-radius:13px;padding:13px 15px;margin:16px 0 4px}
-.calc h4{font-size:16px;color:var(--ink-soft);margin-bottom:8px}
-.calcrow{display:flex;justify-content:space-between;padding:5px 0;font-size:14px;border-bottom:1px dashed var(--rule);gap:10px}
-.calcrow:last-child{border:0;padding-top:9px;margin-top:3px;border-top:2.5px solid var(--ink);font-weight:800;font-size:16px}
-.calcrow span:last-child{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
-.calcrow.neg span:last-child{color:var(--coral-deep)}
-
-/* ---------- people & notes ---------- */
-.sec{margin-bottom:20px}
-.sec-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:10px}
-.sec-hd h3{font-size:17px}
-.sec-hd p{margin:1px 0 0;font-size:12px;color:var(--muted)}
-.person{background:var(--surface);border:1px solid var(--rule);border-radius:13px;padding:11px 13px;margin-bottom:8px}
-.person .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
-.person .nm{font-weight:800;font-size:15px}
-.person .rel{font-size:12.5px;color:var(--muted)}
-.person a{color:var(--sky-deep);font-weight:700;text-decoration:none;font-family:var(--mono);font-size:13.5px}
-.person a:hover{text-decoration:underline}
-.person .row2{margin-top:8px}
-.person .fields{display:none;margin-top:9px;padding-top:9px;border-top:1px dashed var(--rule)}
-.person.editing .fields{display:block}
-.person.editing .top .nm{color:var(--muted)}
-.chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:20px}
-.chip.ok{background:var(--grass-soft);color:var(--grass-deep)}
-.chip.no{background:var(--coral-soft);color:var(--coral-deep)}
-.chip.id{background:var(--sun-soft);color:var(--sun-deep)}
-.note{background:var(--surface);border:1px solid var(--rule);border-radius:13px;padding:11px 13px;margin-bottom:8px;border-left:5px solid var(--rule)}
-.note.billing{border-left-color:var(--grass)}
-.note.behavior{border-left-color:var(--grape)}
-.note.family{border-left-color:var(--sky)}
-.note.care{border-left-color:var(--coral)}
-.note.general{border-left-color:var(--muted)}
-.note .nhd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px}
-.note .ncat{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
-.note.billing .ncat{color:var(--grass-deep)} .note.behavior .ncat{color:var(--grape-deep)}
-.note.family .ncat{color:var(--sky-deep)} .note.care .ncat{color:var(--coral-deep)} .note.general .ncat{color:var(--muted)}
-.note .ndate{font-size:11.5px;color:var(--muted);font-family:var(--mono)}
-.note p{margin:0;font-size:14px;white-space:pre-wrap}
-.note .nact{display:flex;gap:6px;margin-top:8px}
-.notefilter{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
-.notefilter button{border:1px solid var(--rule);background:var(--surface);border-radius:20px;padding:4px 11px;font-size:12.5px;font-weight:700;color:var(--ink-soft)}
-.notefilter button.on{background:var(--ink);border-color:var(--ink);color:#fff}
-.addbox{background:var(--surface);border:1px solid var(--rule);border-radius:13px;padding:12px 13px;margin-bottom:12px}
-.alert{background:var(--coral-soft);border:1px solid #F5C6BB;border-radius:12px;padding:10px 13px;margin-bottom:14px;font-size:13.5px;color:var(--coral-deep);font-weight:600}
-.alert b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
-
-/* ---------- statement ---------- */
-.stmt{background:#fff;border:1px solid var(--rule);border-radius:13px;padding:18px}
-.stmt-hd{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2.5px solid var(--ink);padding-bottom:10px;margin-bottom:12px;gap:10px}
-.stmt-hd h3{font-size:19px}
-.stmt-hd .lic{font-size:11px;color:var(--muted);text-align:right}
-.stmt table{width:100%;border-collapse:collapse;font-size:13.5px}
-.stmt td{padding:6px 0;border-bottom:1px dashed var(--rule)}
-.stmt td:last-child{text-align:right;font-family:var(--mono)}
-.stmt tr.tot td{border-bottom:0;border-top:2.5px solid var(--ink);font-weight:800;font-size:15.5px;padding-top:9px}
-.stmt .foot{margin-top:12px;font-size:11.5px;color:var(--muted)}
-
-.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:10px 14px 10px 18px;border-radius:26px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.22s;z-index:70;box-shadow:0 8px 26px rgba(51,64,79,.35);display:flex;align-items:center;gap:12px}
-.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-.toast button{background:var(--sun);border:0;color:#4A3300;border-radius:20px;padding:5px 13px;font-weight:800;font-size:13px}
-footer.lic{max-width:1280px;margin:0 auto;padding:4px 20px 44px;color:var(--muted);font-size:12px;display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between;align-items:center}
-footer.lic em{font-family:var(--display);font-size:15px;font-style:normal;color:var(--ink-soft)}
-
-@media(max-width:820px){
-  .week{grid-template-columns:repeat(2,1fr)}
-  .week .wd:last-child{grid-column:1/-1}
-}
-@media(max-width:760px){
-  .card{grid-template-columns:auto 1fr}
-  .c-right{grid-column:1/-1;justify-content:space-between;border-top:1px solid var(--rule-soft);padding-top:10px}
-  .brand{font-size:25px}
-  header.mast{padding:13px 14px 0}
-  .wrap{padding:14px 14px 18px}
-  .mast-acts{width:100%}
-  .mast-acts .btn{flex:1;text-align:center;padding:7px 4px;font-size:12.5px}
-  .ledger{grid-template-columns:1fr 1fr;gap:7px}
-  .led b{font-size:18px} .led small{display:none}
-  .toolbar{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
-  .toolbar::-webkit-scrollbar{display:none}
-  .search{position:sticky;left:0;flex:0 0 60%;min-width:0}
-  select.filter{flex:0 0 auto}
-  .punch{flex:1;margin-right:10px}
-  .punch button{flex:1;width:auto}
-  .row2{grid-template-columns:1fr}
-}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-
-/* ---------- print ---------- */
-@media print{
-  header.mast,nav.tabs,.toolbar,.week,.punch,.scrim,.dr-head,.dr-foot,.notefilter,.addbox,.nact,footer.lic,.toast{display:none!important}
-  body{background:#fff}
-  .card{box-shadow:none;break-inside:avoid;border-color:#ccc}
-  body.printing .wrap{display:none}
-  body.printing .drawer{position:static;transform:none;width:100%;box-shadow:none;background:#fff}
-  body.printing .dr-body{overflow:visible;padding:0}
-  body.printing .stmt{border:0;padding:0}
-}
+input,select,textarea{font-size:16px;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px 11px;width:100%}
+input:disabled,select:disabled,textarea:disabled{background:var(--zone);color:var(--mut);border-color:transparent}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:9px 15px;min-height:44px;font-weight:600}
+button:hover:not(:disabled){border-color:var(--cobt)}
+button.pri{background:var(--cob);border-color:var(--cob);color:#fff}button.pri:hover:not(:disabled){background:var(--cobd)}
+button.ghost{background:transparent;border-color:transparent}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--cobt);outline-offset:2px}
+.scroll{overflow-x:auto}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:99px;font-size:12.5px;font-weight:600;white-space:nowrap;background:var(--zone);color:var(--mut)}
+.pill.late{background:var(--lateb);color:var(--late)}.pill.warn{background:var(--warnb);color:var(--warn)}.pill.ok{background:var(--okb);color:var(--ok)}.pill.rush{background:var(--late);color:#fff}.pill.cob{color:var(--cobt)}
+.mut{color:var(--mut)}.small{font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:720px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding:10px 12px}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:7.5em!important;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mut);font-weight:500}.stack td:empty{display:none}.stack tr.grp{display:block}.stack tr.grp td{padding-inline-start:0!important}.stack tr.grp td::before{display:none}}
 </style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').tHead?.rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header class="mast">
-  <div class="mast-in">
-    <div class="mast-top">
-      <div>
-        <div class="brand">Schoolhouse <span>Master List</span></div>
-        <p class="mast-sub">Sample data · a Seegson Solutions demo</p>
-      </div>
-      <div class="mast-acts">
-        <button class="btn btn-ghost btn-sm" id="btnCsv">Export CSV</button>
-        <button class="btn btn-ghost btn-sm" id="btnSheet">Pickup sheet</button>
-        <button class="btn btn-ghost btn-sm" id="btnBackup">Save backup</button>
-        <button class="btn btn-ghost btn-sm" id="btnRestore">Restore</button>
-        <button class="btn btn-primary" id="btnAdd">Add child</button>
-      </div>
-    </div>
-    <div class="ledger" id="ledger"></div>
-  </div>
-</header>
 
-<nav class="tabs"><div class="tabs-in" id="tabs" role="tablist"></div></nav>
+<style>
+.bar{background:var(--cob);color:#fff;position:sticky;top:0;z-index:30}
+.bar .in{display:flex;align-items:center;gap:12px;padding:10px 18px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;margin-inline-end:auto;color:#fff;text-decoration:none}
+.logo svg{width:32px;height:32px}
+.logo b{font:700 22px "Space Grotesk",sans-serif}
+.logo span{font-size:12.5px;opacity:.8;display:block;line-height:1}
+.mode{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:#fff;color:var(--cob)}
+.mode.live{background:#22c55e;color:#052e16}
+.bar select{width:auto;background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3);min-height:40px}
+.bar select option{color:#0b0f1a}
+.bar button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28);color:#fff;min-height:40px}
+.bar button.new{background:#fff;color:var(--cob);border-color:#fff}
+.bell{position:relative}
+.bell i{position:absolute;top:-7px;right:-7px;background:#ff4d5e;color:#fff;border-radius:99px;font:700 11px/20px Inter;min-width:20px;height:20px;text-align:center;font-style:normal}
+#notes{position:fixed;right:14px;top:64px;width:min(400px,calc(100vw - 28px));background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.22);z-index:45;max-height:70vh;overflow:auto;display:none}
+#notes.open{display:block}
+#notes .n{padding:11px 14px;border-bottom:1px solid var(--line)}
+#notes .h{padding:12px 14px;font-weight:700;display:flex;justify-content:space-between}
+</style>
+<header class="bar"><div class="in">
+ <a class="logo" href="#schedule"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#fff"/><rect x="7" y="8" width="18" height="10" rx="2" fill="#1240e0"/><rect x="10" y="11" width="9" height="2" rx="1" fill="#fff"/><rect x="15" y="18" width="2" height="7" fill="#1240e0"/></svg><div><b>SignFlow</b><span>Production schedule</span></div></a>
+ <span class="mode" id="mode"></span>
+ <select id="role" aria-label="Viewing as" hidden></select>
+ <button class="bell" id="bell" aria-label="Notifications">Alerts <i id="ncount">0</i></button>
+ <button class="new" id="newBtn">+ New work order</button>
+</div></header>
+<div id="notes" role="dialog" aria-label="Notifications"></div>
 
-<main class="wrap">
-  <div class="alert" style="background:var(--sky-soft);border-color:#B6E3EF;color:var(--sky-deep)">
-  <b>Demo</b>Everything here is invented sample data. Edits stay in this browser and reset if you clear it.</div>
-<div class="week" id="week"></div>
-  <div class="toolbar">
-    <div class="search">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="Search names, notes, parents, pickups" autocomplete="off">
-    </div>
-    <select class="filter" id="fRoom"><option value="">All programs</option><option value="infant">Infant &amp; Toddler</option><option value="preschool">Preschool &amp; TK</option><option value="halfday">Half day</option></select>
-    <select class="filter" id="fSched"><option value="">Full and part time</option><option value="FT">Full time only</option><option value="PT">Part time only</option></select>
-    <select class="filter" id="fFlag">
-      <option value="">Everyone in this group</option>
-      <option value="review">Needs a look</option>
-      <option value="legacy">Below the card rate</option>
-      <option value="rcoe">Has RCOE</option>
-      <option value="allergy">Has an allergy noted</option>
-      <option value="nocontact">Missing emergency contact</option>
-      <option value="nopickup">No one approved for pickup</option>
-      <option value="agingup">Ready to move up</option>
-    </select>
-    <select class="filter" id="fSort"><option value="name">Sort by name</option><option value="parent">Sort by parent amount</option><option value="weekly">Sort by weekly total</option><option value="start">Sort by start date</option><option value="age">Sort by age</option></select>
-  </div>
-  <div class="roster" id="roster"></div>
+<style>
+.shell{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:calc(100vh - 60px)}
+.rail{background:var(--panel);border-right:1px solid var(--line);padding:16px 10px;position:sticky;top:60px;height:calc(100vh - 60px)}
+.rail a{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600;margin-bottom:2px}
+.rail a svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8}
+.rail a:hover{background:var(--zone)}
+.rail a.on{background:var(--cob);color:#fff}
+.rail a b{margin-inline-start:auto;font-size:12px;background:var(--lateb);color:var(--late);border-radius:99px;padding:1px 8px}
+.rail a.on b{background:#fff}
+.rail .foot{position:absolute;bottom:16px;left:10px;right:10px;font-size:12px;color:var(--mut)}
+main{padding:22px 24px 70px;max-width:1400px;width:100%}
+.view{display:none}.view.on{display:block}
+.ph{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 16px;margin-bottom:18px}
+.ph h1{font-size:34px;margin-inline-end:auto}
+.ph p{margin:4px 0 0;color:var(--mut)}
+@media(max-width:1000px){.bar{position:static}.logo span{display:none}.shell{grid-template-columns:1fr}.rail a{flex:none}.rail{position:sticky;top:0;z-index:20;height:auto;display:flex;gap:4px;overflow-x:auto;padding:8px;border-right:0;border-bottom:1px solid var(--line)}.rail a{white-space:nowrap;margin:0}.rail .foot{display:none}main{padding:16px 14px 60px}.ph h1{font-size:28px}}
+</style>
+<div class="shell">
+<nav class="rail" id="rail" aria-label="Sections"></nav>
+<main>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--sh);text-align:left;font-weight:400;min-height:0;display:block;width:100%}
+.kpi b{display:block;font:700 32px/1.1 "Space Grotesk",sans-serif;margin-top:4px}
+.kpi.bad{background:var(--late);border-color:var(--late);color:#fff}.kpi.bad .mut{color:rgba(255,255,255,.85)}
+.kpi.sel{outline:3px solid var(--cobt);outline-offset:2px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--zone);padding:4px;border-radius:12px}
+.seg button{border:0;background:transparent;min-height:38px;padding:6px 13px;border-radius:9px;font-weight:600;color:var(--mut)}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:var(--sh)}
+.tools .sp{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
+.tools input,.tools select{width:auto;min-width:150px}
+#q{min-width:220px}
+.tbl{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh);overflow:hidden}
+table{width:100%;border-collapse:collapse}
+th{font-size:12.5px;color:var(--mut);text-align:left;font-weight:600;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--panel)}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.grp td{background:var(--zone);font:600 14px "Space Grotesk",sans-serif;padding:8px 12px}
+tr.grp.late td{background:var(--lateb);color:var(--late)}
+tr.row{cursor:pointer}tr.row:hover td{background:var(--zone)}
+tr.row.late td:first-child{box-shadow:inset 4px 0 var(--late)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.ln{font:600 14px "Space Grotesk",sans-serif;color:var(--mut);width:36px}
+.wo{font-weight:700;color:var(--cobt);font-variant-numeric:tabular-nums}
+.av{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:99px;font-size:11px;font-weight:700;color:#fff}
+.dots{display:flex;gap:3px}.dots i{width:16px;height:6px;border-radius:3px;background:var(--line)}.dots i.f{background:var(--cob)}
+.hb{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--zone);width:90px;margin-inline-start:auto}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--mut);margin:10px 2px 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
+.note{font-size:13px;color:var(--mut);margin:14px 2px 0}
+.empty{padding:40px;text-align:center;color:var(--mut)}
+</style>
+<section class="view" id="v-schedule">
+ <div class="ph"><div><h1>Production schedule</h1><p id="today"></p></div></div>
+ <div class="kpis" id="kpis"></div>
+ <div class="tools"><div class="seg" id="chips"></div><div class="sp"><select id="repF" aria-label="Filter by rep"></select><input id="q" type="search" placeholder="Search W/O, client, project…" aria-label="Search"></div></div>
+ <div class="tbl scroll"><table class="stack" id="sched"></table></div>
+ <div class="legend" id="legend"></div>
+ <p class="note" id="schedNote"></p>
+</section>
+
+<style>
+.lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;align-items:start}
+.lane{background:var(--zone);border-radius:14px;padding:12px}
+.lane h3{font-size:16px;margin:2px 4px 10px;display:flex;justify-content:space-between}
+.lane.late h3{color:var(--late)}
+.card{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:12px;padding:12px 14px;margin-bottom:10px;box-shadow:var(--sh)}
+.card.ready{border-left-color:var(--ok)}
+.card p{margin:3px 0}
+.card .acts{display:flex;gap:8px;margin-top:10px}
+.card .acts button{flex:1}
+</style>
+<section class="view" id="v-installs">
+ <div class="ph"><div><h1>Installs &amp; deliveries</h1><p id="instNote"></p></div></div>
+ <div class="lanes" id="lanes"></div>
+</section>
+
+<style>
+.cap{display:grid;grid-template-columns:120px minmax(0,1fr) 150px;gap:8px 16px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.cap:last-child{border-bottom:0}
+.track{height:28px;background:var(--zone);border-radius:7px;position:relative;overflow:hidden}
+.fill{height:100%;border-radius:7px}
+.fill.over{background:var(--late)!important}
+.cap .v{font-variant-numeric:tabular-nums;font-size:14px;text-align:right}
+.cap input{width:70px;padding:3px 6px;display:inline-block;font-size:14px}
+@media(max-width:600px){.cap{grid-template-columns:1fr}.cap .v{text-align:left}}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:1100px){.two{grid-template-columns:1fr}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh)}
+.box h3{font-size:17px;padding:14px 16px;border-bottom:1px solid var(--line)}
+</style>
+<section class="view" id="v-capacity">
+ <div class="ph"><div><h1>Department capacity</h1><p>Hours booked on open jobs against hours available, by due week.</p></div><div class="seg" id="weeks"></div></div>
+ <div class="kpis" id="capk"></div>
+ <div class="two"><div class="box" id="caps"></div><div class="box"><h3>Biggest jobs in this week</h3><div class="scroll"><table id="capjobs"></table></div></div></div>
+ <p class="note" id="capNote"></p>
+</section>
+
+<section class="view" id="v-reports">
+ <div class="ph"><div><h1>Reports</h1><p>Live from the schedule. Copy any report into Excel.</p></div><button id="copyCsv">Copy as CSV</button></div>
+ <div class="tools"><div class="seg" id="rtabs"></div><div class="sp" id="rrange"></div></div>
+ <div class="kpis" id="rkpis"></div>
+ <div class="tbl scroll"><table class="stack" id="rtable"></table></div>
+</section>
 </main>
-<footer class="lic">
-  <em>Every name and number on this page is made up.</em>
-  <span>A Seegson Solutions demo · <span id="cnt"></span></span>
-</footer>
+</div>
 
+<style>
+.scrim{position:fixed;inset:0;background:rgba(5,10,30,.45);z-index:50;display:none}.scrim.open{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(640px,100%);background:var(--bg);z-index:60;overflow:auto;transform:translateX(105%);transition:transform .22s ease;box-shadow:-12px 0 40px rgba(0,0,0,.22)}
+.drawer.open{transform:none}
+.dh{background:var(--panel);padding:16px 20px 0;position:sticky;top:0;z-index:2;border-bottom:1px solid var(--line)}
+.dh .top{display:flex;gap:10px;align-items:flex-start}
+.dh h2{font-size:28px}
+.dh .sub{margin:4px 0 0;color:var(--mut)}
+.prog{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:14px 0 10px}
+.prog div{font-size:11.5px;color:var(--mut);font-weight:600}
+.prog div::before{content:"";display:block;height:6px;border-radius:3px;background:var(--line);margin-bottom:5px}
+.prog div.f::before{background:var(--cob)}.prog div.c{color:var(--ink)}
+.next{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.next button{flex:1}
+.dtabs{display:flex;gap:2px;overflow-x:auto}
+.dtabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--mut);padding:10px 12px;white-space:nowrap}
+.dtabs button.on{color:var(--cobt);border-color:var(--cob)}
+.db{padding:6px 20px 40px}
+.sec{padding:16px 0;border-bottom:1px solid var(--line)}.sec:last-child{border:0}
+.sec h3{font-size:15px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+label.l{font-size:12.5px;color:var(--mut);display:block;margin-bottom:3px;font-weight:500}
+.lock{padding:9px 11px;background:var(--zone);border-radius:9px}
+.hrs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:480px){.hrs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hrs label.l i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-inline-end:5px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:12px}
+.sum div{background:var(--zone);border-radius:10px;padding:10px 12px}.sum b{display:block;font:700 20px "Space Grotesk",sans-serif}
+.files{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.file{font-size:12.5px;text-align:center;word-break:break-word}
+.file button{padding:0;border:0;min-height:0;background:none;width:100%}
+.file svg,.file img{width:100%;aspect-ratio:10/7;border-radius:10px;border:1px solid var(--line);display:block;object-fit:cover;background:var(--zone)}
+.up{aspect-ratio:10/7;border:2px dashed var(--line);border-radius:10px;display:grid;place-items:center;font-size:13px;color:var(--mut);cursor:pointer;text-align:center;padding:8px;width:100%;background:none}
+.msg{display:flex;gap:10px;padding:10px 0}
+.msg .bub{background:var(--panel);border:1px solid var(--line);border-radius:4px 12px 12px 12px;padding:9px 12px;flex:1}
+.msg.sys .bub{background:var(--zone);border-color:transparent;font-size:13.5px}
+.post{display:grid;gap:8px;margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
+.post .r{display:flex;gap:8px}.post select{flex:1}
+.modal{position:fixed;inset:0;z-index:70;display:none;place-items:center;padding:16px;background:rgba(5,10,30,.45)}
+.modal.open{display:grid}
+.mbox{background:var(--bg);border-radius:16px;width:min(820px,100%);max-height:92vh;overflow:auto;box-shadow:0 24px 70px rgba(0,0,0,.35)}
+.err{color:var(--late);font-size:14px;font-weight:600;min-height:1.2em;margin:10px 0 0}
+.sug{font-size:13px;color:var(--cobt);margin-top:5px;display:flex;gap:8px;align-items:center}
+.sug button{min-height:0;padding:3px 10px;font-size:12.5px}
+.check{display:flex;gap:10px;align-items:center;margin-top:12px;font-weight:500}
+.check input{width:20px;height:20px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;z-index:90;display:none;max-width:calc(100vw - 32px);font-weight:500}
+#toast.on{display:block}
+#lightbox .mbox{padding:18px;text-align:center}
+#lightbox img,#lightbox svg{max-width:100%;max-height:70vh;border-radius:10px}
+.banner{background:var(--lateb);color:var(--late);padding:10px 18px;font-weight:600;display:none}.banner.on{display:block}
+</style>
 <div class="scrim" id="scrim"></div>
-<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drName">
-  <div class="dr-head">
-    <div class="dr-title">
-      <h2 id="drName"></h2>
-      <button class="x" id="drClose" aria-label="Close">&times;</button>
-    </div>
-    <div class="dr-tabs" id="drTabs"></div>
-  </div>
-  <div class="dr-body" id="drBody"></div>
-  <div class="dr-foot">
-    <button class="btn btn-danger btn-sm" id="drDelete">Remove</button>
-    <div style="display:flex;gap:8px">
-      <button class="btn btn-sm" id="drCancel">Cancel</button>
-      <button class="btn btn-primary btn-sm" id="drSave">Save child</button>
-    </div>
-  </div>
-</aside>
-
-<div class="toast" id="toast"></div>
-<input type="file" id="fileIn" accept="application/json" hidden>
+<aside class="drawer" id="drawer" aria-label="Work order"></aside>
+<div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+<div class="modal" id="lightbox"></div>
+<div id="toast" role="status"></div>
+<input type="file" id="fileIn" hidden multiple>
 
 <script>
-const SEED = [{"id":"c_d32","name":"Arlo Calloway","dob":"2025-09-08","allergies":"","care":"","guardians":[{"id":"g32a","name":"Marcus Calloway","rel":"Father","phone":"951-555-7007","email":"calloway.family@example.com","note":"","ok":true,"idCheck":false,"primary":true}],"emergency":[],"pickup":[{"id":"u32","name":"Uncle Ben","rel":"Aunt","phone":"951-555-8907","email":"","note":"","ok":true,"idCheck":true,"primary":false}],"noteList":[{"id":"n32behavior24","date":"2026-06-06","cat":"behavior","text":"Rough transition at drop-off; the blue blanket helps.","pin":true},{"id":"n32family916","date":"2026-07-27","cat":"family","text":"Parents separated; both are on the pickup list and both want updates.","pin":false}],"terms":[{"id":"t_d32_0","start":"2026-09-01","end":"","section":"expected","program":"infant","schedule":"FT","days":{"mon":true,"tue":true,"wed":true,"thu":true,"fri":true},"rateBasis":"weekly","rate":435,"discountType":"none","discountValue":0,"rcoe":0,"dateNote":""}]},{"id":"c_d25","name":"August Ferris","dob":"2021-04-20","allergies":"","care":"","guardians":[{"id":"g25a","name":"Priya Ferris","rel":"Stepfather","phone":"951-555-4367","email":"ferris.family@example.com","note":"","ok":true,"idCheck":false,"primary":true},{"id":"g25b","name":"Nia Ferris","rel":"Grandmother","phone":"951-555-9067","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"emergency":[],"pickup":[{"id":"u25","name":"Uncle Ben","rel":"Family friend","phone":"951-555-0914","email":"","note":"","ok":true,"idCheck":true,"primary":false}],"noteList":[{"id":"n25general59","date":"2026-05-01","cat":"general","text":"Loves the sandbox. Will stay out there all morning if allowed.","pin":false},{"id":"n25family926","date":"2026-06-15","cat":"family","text":"Parents separated; both are on the pickup list and both want updates.","pin":false},{"id":"n25care730","date":"2026-07-20","cat":"care","text":"Naps hard from 12:30, needs the sound machine.","pin":false}],"terms":[{"id":"t_d25_0","start":"2026-03-07","end":"","section":"active","program":"halfday","schedule":"FT","days":{"mon":true,"tue":true,"wed":true,"thu":true,"fri":true},"rateBasis":"weekly","rate":275,"discountType":"none","discountValue":0,"rcoe":0,"dateNote":""}]},{"id":"c_d14","name":"August Ibarra","dob":"2023-02-05","allergies":"","care":"Naps best in the corner cot.","guardians":[{"id":"g14a","name":"Tomas Ibarra","rel":"Father","phone":"951-555-3387","email":"ibarra.family@example.com","note":"","ok":true,"idCheck":false,"primary":true},{"id":"g14b","name":"Jordan Ibarra","rel":"Mother","phone":"951-555-3392","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"emergency":[{"id":"e14","name":"Maya Prescott","rel":"Aunt","phone":"951-555-8385","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"pickup":[],"noteList":[{"id":"n14general822","date":"2026-04-16","cat":"general","text":"Loves the sandbox. Will stay out there all morning if allowed.","pin":true},{"id":"n14behavior38","date":"2026-08-20","cat":"behavior","text":"Rough transition at drop-off; the blue blanket helps.","pin":false}],"terms":[{"id":"t_d14_0","start":"2026-02-07","end":"","section":"active","program":"preschool","schedule":"FT","days":{"mon":true,"tue":true,"wed":true,"thu":true,"fri":true},"rateBasis":"weekly","rate":375,"discountType":"none","discountValue":0,"rcoe":0,"dateNote":""}]},{"id":"c_d13","name":"August Salgado","dob":"2023-04-14","allergies":"","care":"","guardians":[{"id":"g13a","name":"Ola Salgado","rel":"Grandmother","phone":"951-555-5376","email":"salgado.family@example.com","note":"","ok":true,"idCheck":false,"primary":true}],"emergency":[{"id":"e13","name":"Bill Ferris","rel":"Family friend","phone":"951-555-9639","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"pickup":[{"id":"u13","name":"Ms. Adeyemi","rel":"Uncle","phone":"951-555-8789","email":"","note":"","ok":false,"idCheck":true,"primary":false}],"noteList":[{"id":"n13general209","date":"2026-08-21","cat":"general","text":"Loves the sandbox. Will stay out there all morning if allowed.","pin":false},{"id":"n13behavior221","date":"2026-08-20","cat":"behavior","text":"Big week \u2014 shared the blocks without being asked.","pin":false},{"id":"n13family139","date":"2026-05-24","cat":"family","text":"Parents separated; both are on the pickup list and both want updates.","pin":false}],"terms":[{"id":"t_d13_0","start":"2026-05-11","end":"","section":"active","program":"preschool","schedule":"FT","days":{"mon":true,"tue":true,"wed":true,"thu":true,"fri":true},"rateBasis":"weekly","rate":375,"discountType":"amount","discountValue":25,"rcoe":170.14,"dateNote":""}]},{"id":"c_d27","name":"Bram Ferris","dob":"2022-12-23","allergies":"","care":"","guardians":[{"id":"g27a","name":"Tomas Ferris","rel":"Grandmother","phone":"951-555-5627","email":"ferris.family@example.com","note":"","ok":true,"idCheck":false,"primary":true}],"emergency":[{"id":"e27","name":"Ruth Mora","rel":"Uncle","phone":"951-555-3375","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"pickup":[{"id":"u27","name":"Grandma Vi","rel":"Neighbor","phone":"951-555-5174","email":"","note":"","ok":false,"idCheck":false,"primary":false}],"noteList":[{"id":"n27care94","date":"2026-04-05","cat":"care","text":"Still working on the spoon. Bring a second shirt.","pin":false},{"id":"n27care134","date":"2026-05-06","cat":"care","text":"Naps hard from 12:30, needs the sound machine.","pin":false}],"terms":[{"id":"t_d27_0","start":"2026-01-28","end":"","section":"monthly","program":"preschool","schedule":"FT","days":{"mon":true,"tue":true,"wed":true,"thu":true,"fri":true},"rateBasis":"weekly","rate":375,"discountType":"amount","discountValue":25,"rcoe":336.07,"dateNote":""}]},{"id":"c_d19","name":"Bram Halloran","dob":"2022-08-04","allergies":"Peanuts \u2014 carries an EpiPen in the front cubby","care":"","guardians":[{"id":"g19a","name":"Marcus Halloran","rel":"Stepfather","phone":"951-555-7563","email":"halloran.family@example.com","note":"","ok":true,"idCheck":false,"primary":true}],"emergency":[{"id":"e19","name":"Bill Prescott","rel":"Grandfather","phone":"951-555-2344","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"pickup":[],"noteList":[{"id":"n19behavior492","date":"2026-04-17","cat":"behavior","text":"Rough transition at drop-off; the blue blanket helps.","pin":false}],"terms":[{"id":"t_d19_0","start":"2026-01-20","end":"","section":"active","program":"preschool","schedule":"PT","days":{"mon":true,"tue":true,"wed":false,"thu":false,"fri":false},"rateBasis":"daily","rate":70,"discountType":"none","discountValue":0,"rcoe":336.07,"dateNote":""}]},{"id":"c_d22","name":"Bram Nakamura","dob":"2023-02-12","allergies":"","care":"Naps best in the corner cot.","guardians":[{"id":"g22a","name":"Priya Nakamura","rel":"Stepfather","phone":"951-555-8956","email":"nakamura.family@example.com","note":"","ok":true,"idCheck":false,"primary":true},{"id":"g22b","name":"Alexis Nakamura","rel":"Father","phone":"951-555-1570","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"emergency":[],"pickup":[],"noteList":[{"id":"n22billing528","date":"2026-04-18","cat":"billing","text":"Paying two weeks ahead through the fall.","pin":false},{"id":"n22behavior302","date":"2026-04-21","cat":"behavior","text":"Rough transition at drop-off; the blue blanket helps.","pin":false}],"terms":[{"id":"t_d22_0","start":"2026-06-17","end":"","section":"active","program":"preschool","schedule":"PT","days":{"mon":true,"tue":false,"wed":false,"thu":true,"fri":true},"rateBasis":"daily","rate":85,"discountType":"percent","discountValue":10,"rcoe":0,"dateNote":""}]},{"id":"c_d16","name":"Clementine Ashby","dob":"2023-09-19","allergies":"","care":"","guardians":[{"id":"g16a","name":"Marcus Ashby","rel":"Stepfather","phone":"951-555-2282","email":"ashby.family@example.com","note":"","ok":true,"idCheck":false,"primary":true}],"emergency":[],"pickup":[],"noteList":[{"id":"n16behavior739","date":"2026-05-03","cat":"behavior","text":"Big week \u2014 shared the blocks without being asked.","pin":false},{"id":"n16care308","date":"2026-07-04","cat":"care","text":"Naps hard from 12:30, needs the sound machine.","pin":true},{"id":"n16billing364","date":"2026-08-02","cat":"billing","text":"Switched to the monthly-on-the-1st schedule.","pin":false}],"terms":[{"id":"t_d16_0","start":"2026-05-20","end":"","section":"active","program":"preschool","schedule":"PT","days":{"mon":true,"tue":false,"wed":true,"thu":false,"fri":true},"rateBasis":"daily","rate":95,"discountType":"percent","discountValue":10,"rcoe":170.14,"dateNote":""}]},{"id":"c_d24","name":"Clementine Prescott","dob":"2022-07-05","allergies":"Dairy \u2014 soy milk sent from home","care":"","guardians":[{"id":"g24a","name":"Priya Prescott","rel":"Grandmother","phone":"951-555-1070","email":"prescott.family@example.com","note":"","ok":true,"idCheck":false,"primary":true},{"id":"g24b","name":"Jordan Prescott","rel":"Grandmother","phone":"951-555-2647","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"emergency":[],"pickup":[{"id":"u24","name":"Grandma Vi","rel":"Family friend","phone":"951-555-0381","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"noteList":[],"terms":[{"id":"t_d24_0","start":"2026-07-04","end":"","section":"active","program":"halfday","schedule":"FT","days":{"mon":true,"tue":true,"wed":true,"thu":true,"fri":true},"rateBasis":"weekly","rate":275,"discountType":"none","discountValue":0,"rcoe":336.07,"dateNote":""}]},{"id":"c_d10","name":"Della Lindqvist","dob":"2021-09-20","allergies":"","care":"Naps best in the corner cot.","guardians":[{"id":"g10a","name":"Marcus Lindqvist","rel":"Mother","phone":"951-555-6273","email":"lindqvist.family@example.com","note":"","ok":true,"idCheck":false,"primary":true}],"emergency":[{"id":"e10","name":"Carmen Oyelaran","rel":"Family friend","phone":"951-555-5448","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"pickup":[],"noteList":[{"id":"n10billing739","date":"2026-04-07","cat":"billing","text":"Switched to the monthly-on-the-1st schedule.","pin":false}],"terms":[{"id":"t_d10_0","start":"2026-05-23","end":"","section":"active","program":"preschool","schedule":"FT","days":{"mon":true,"tue":true,"wed":true,"thu":true,"fri":true},"rateBasis":"weekly","rate":375,"discountType":"none","discountValue":0,"rcoe":0,"dateNote":""}]},{"id":"c_d21","name":"Della Oyelaran","dob":"2022-10-04","allergies":"","care":"","guardians":[{"id":"g21a","name":"Tomas Oyelaran","rel":"Stepfather","phone":"951-555-4996","email":"oyelaran.family@example.com","note":"","ok":true,"idCheck":false,"primary":true}],"emergency":[{"id":"e21","name":"Maya Keating","rel":"Grandfather","phone":"951-555-1438","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"pickup":[],"noteList":[{"id":"n21family224","date":"2026-06-22","cat":"family","text":"Baby sister due in November.","pin":false},{"id":"n21family375","date":"2026-04-11","cat":"family","text":"Parents separated; both are on the pickup list and both want updates.","pin":false},{"id":"n21billing582","date":"2026-08-22","cat":"billing","text":"Switched to the monthly-on-the-1st schedule.","pin":false}],"terms":[{"id":"t_d21_0","start":"2026-04-21","end":"","section":"active","program":"preschool","schedule":"PT","days":{"mon":true,"tue":true,"wed":false,"thu":false,"fri":true},"rateBasis":"daily","rate":70,"discountType":"none","discountValue":0,"rcoe":170.14,"dateNote":""}]},{"id":"c_d11","name":"Etta Duarte","dob":"2023-06-17","allergies":"Egg \u2014 kitchen has the substitution list","care":"","guardians":[{"id":"g11a","name":"Dana Duarte","rel":"Stepfather","phone":"951-555-0675","email":"duarte.family@example.com","note":"","ok":true,"idCheck":false,"primary":true},{"id":"g11b","name":"Sam Duarte","rel":"Father","phone":"951-555-7809","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"emergency":[{"id":"e11","name":"Carmen Vasquez","rel":"Family friend","phone":"951-555-9585","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"pickup":[],"noteList":[],"terms":[{"id":"t_d11_0","start":"2026-03-23","end":"","section":"active","program":"preschool","schedule":"FT","days":{"mon":true,"tue":true,"wed":true,"thu":true,"fri":true},"rateBasis":"weekly","rate":375,"discountType":"none","discountValue":0,"rcoe":0,"dateNote":""}]},{"id":"c_d26","name":"Etta Ibarra","dob":"2021-03-21","allergies":"","care":"","guardians":[{"id":"g26a","name":"Marcus Ibarra","rel":"Father","phone":"951-555-1450","email":"ibarra.family@example.com","note":"","ok":true,"idCheck":false,"primary":true},{"id":"g26b","name":"Jordan Ibarra","rel":"Stepfather","phone":"951-555-7778","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"emergency":[{"id":"e26","name":"Carmen Nakamura","rel":"Aunt","phone":"951-555-3176","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"pickup":[{"id":"u26","name":"Grandma Vi","rel":"Family friend","phone":"951-555-3514","email":"","note":"","ok":true,"idCheck":true,"primary":false}],"noteList":[{"id":"n26behavior318","date":"2026-07-03","cat":"behavior","text":"Big week \u2014 shared the blocks without being asked.","pin":false},{"id":"n26family478","date":"2026-04-12","cat":"family","text":"Parents separated; both are on the pickup list and both want updates.","pin":true},{"id":"n26general143","date":"2026-04-22","cat":"general","text":"Loves the sandbox. Will stay out there all morning if allowed.","pin":false}],"terms":[{"id":"t_d26_0","start":"2026-02-09","end":"","section":"monthly","program":"preschool","schedule":"FT","days":{"mon":true,"tue":true,"wed":true,"thu":true,"fri":true},"rateBasis":"weekly","rate":375,"discountType":"none","discountValue":0,"rcoe":170.14,"dateNote":""}]},{"id":"c_d33","name":"Ezra Prescott","dob":"2025-01-10","allergies":"No allergies, but no berries (dislikes)","care":"","guardians":[{"id":"g33a","name":"Ola Prescott","rel":"Mother","phone":"951-555-3303","email":"prescott.family@example.com","note":"","ok":true,"idCheck":false,"primary":true},{"id":"g33b","name":"Sam Prescott","rel":"Stepfather","phone":"951-555-0362","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"emergency":[{"id":"e33","name":"Carmen Keating","rel":"Grandfather","phone":"951-555-3970","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"pickup":[{"id":"u33","name":"Grandma Vi","rel":"Aunt","phone":"951-555-5114","email":"","note":"","ok":true,"idCheck":true,"primary":false}],"noteList":[{"id":"n33care342","date":"2026-07-14","cat":"care","text":"Naps hard from 12:30, needs the sound machine.","pin":true},{"id":"n33behavior228","date":"2026-06-04","cat":"behavior","text":"Big week \u2014 shared the blocks without being asked.","pin":false}],"terms":[{"id":"t_d33_0","start":"2026-09-01","end":"","section":"expected","program":"infant","schedule":"FT","days":{"mon":true,"tue":true,"wed":true,"thu":true,"fri":true},"rateBasis":"weekly","rate":435,"discountType":"none","discountValue":0,"rcoe":336.07,"dateNote":""}]},{"id":"c_d17","name":"Freya Nakamura","dob":"2021-02-13","allergies":"","care":"","guardians":[{"id":"g17b","name":"Jordan Nakamura","rel":"Father","phone":"951-555-4304","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"emergency":[{"id":"e17","name":"Carmen Calloway","rel":"Uncle","phone":"951-555-6255","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"pickup":[{"id":"u17","name":"Ms. Adeyemi","rel":"Neighbor","phone":"951-555-4616","email":"","note":"","ok":false,"idCheck":false,"primary":false}],"noteList":[{"id":"n17general455","date":"2026-04-18","cat":"general","text":"Loves the sandbox. Will stay out there all morning if allowed.","pin":false},{"id":"n17billing777","date":"2026-04-13","cat":"billing","text":"Switched to the monthly-on-the-1st schedule.","pin":false},{"id":"n17family163","date":"2026-07-16","cat":"family","text":"Baby sister due in November.","pin":false}],"terms":[{"id":"t_d17_0","start":"2026-05-06","end":"","section":"active","program":"preschool","schedule":"PT","days":{"mon":true,"tue":true,"wed":false,"thu":false,"fri":true},"rateBasis":"daily","rate":95,"discountType":"percent","discountValue":10,"rcoe":336.07,"dateNote":""}]},{"id":"c_d28","name":"Hazel Vasquez","dob":"2023-07-14","allergies":"","care":"","guardians":[{"id":"g28a","name":"Ola Vasquez","rel":"Stepfather","phone":"951-555-8009","email":"vasquez.family@example.com","note":"","ok":true,"idCheck":false,"primary":true},{"id":"g28b","name":"Nia Vasquez","rel":"Mother","phone":"951-555-6665","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"emergency":[{"id":"e28","name":"Maya Lindqvist","rel":"Grandfather","phone":"951-555-8781","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"pickup":[{"id":"u28","name":"Ms. Adeyemi","rel":"Uncle","phone":"951-555-5707","email":"","note":"","ok":true,"idCheck":true,"primary":false}],"noteList":[{"id":"n28behavior300","date":"2026-04-20","cat":"behavior","text":"Rough transition at drop-off; the blue blanket helps.","pin":false},{"id":"n28family259","date":"2026-08-10","cat":"family","text":"Baby sister due in November.","pin":false},{"id":"n28care361","date":"2026-08-17","cat":"care","text":"Naps hard from 12:30, needs the sound machine.","pin":false}],"terms":[{"id":"t_d28_0","start":"2026-01-06","end":"","section":"summer","program":"preschool","schedule":"PT","days":{"mon":true,"tue":true,"wed":true,"thu":true,"fri":false},"rateBasis":"daily","rate":95,"discountType":"none","discountValue":0,"rcoe":0,"dateNote":""}]},{"id":"c_d8","name":"Iris Halloran","dob":"2025-05-27","allergies":"Egg \u2014 kitchen has the substitution list","care":"","guardians":[{"id":"g8a","name":"Renee Halloran","rel":"Stepfather","phone":"951-555-5267","email":"halloran.family@example.com","note":"","ok":true,"idCheck":false,"primary":true}],"emergency":[],"pickup":[],"noteList":[{"id":"n8billing284","date":"2026-08-02","cat":"billing","text":"Switched to the monthly-on-the-1st schedule.","pin":false},{"id":"n8billing287","date":"2026-08-12","cat":"billing","text":"Paying two weeks ahead through the fall.","pin":false}],"terms":[{"id":"t_d8_0","start":"2026-06-03","end":"","section":"active","program":"infant","schedule":"PT","days":{"mon":false,"tue":true,"wed":false,"thu":true,"fri":false},"rateBasis":"daily","rate":95,"discountType":"none","discountValue":0,"rcoe":0,"dateNote":""}]},{"id":"c_d1","name":"Iris Lindqvist","dob":"2025-06-15","allergies":"","care":"Naps best in the corner cot.","guardians":[{"id":"g1a","name":"Priya Lindqvist","rel":"Stepfather","phone":"951-555-9131","email":"lindqvist.family@example.com","note":"","ok":true,"idCheck":false,"primary":true}],"emergency":[],"pickup":[],"noteList":[{"id":"n1behavior30","date":"2026-04-19","cat":"behavior","text":"Rough transition at drop-off; the blue blanket helps.","pin":false},{"id":"n1family410","date":"2026-04-28","cat":"family","text":"Parents separated; both are on the pickup list and both want updates.","pin":false}],"terms":[{"id":"t_d1_0","start":"2026-07-15","end":"","section":"active","program":"infant","schedule":"FT","days":{"mon":true,"tue":true,"wed":true,"thu":true,"fri":true},"rateBasis":"weekly","rate":435,"discountType":"none","discountValue":0,"rcoe":259.09,"dateNote":""}]},{"id":"c_d0","name":"Maeve Vasquez","dob":"2025-09-16","allergies":"","care":"","guardians":[{"id":"g0a","name":"Ola Vasquez","rel":"Mother","phone":"951-555-9855","email":"vasquez.family@example.com","note":"","ok":true,"idCheck":false,"primary":true}],"emergency":[],"pickup":[],"noteList":[{"id":"n0billing851","date":"2026-08-03","cat":"billing","text":"Paying two weeks ahead through the fall.","pin":true}],"terms":[{"id":"t_d0_0","start":"2025-09-02","end":"2026-06-15","section":"active","program":"infant","schedule":"FT","days":{"mon":true,"tue":true,"wed":true,"thu":true,"fri":true},"rateBasis":"weekly","rate":435,"discountType":"none","discountValue":0,"rcoe":0,"dateNote":""},{"id":"t_d0_1","start":"2026-06-15","end":"","section":"active","program":"preschool","schedule":"FT","days":{"mon":true,"tue":true,"wed":true,"thu":true,"fri":true},"rateBasis":"weekly","rate":375,"discountType":"none","discountValue":0,"rcoe":0,"dateNote":""}]},{"id":"c_d2","name":"Nora Ashby","dob":"2025-01-16","allergies":"","care":"","guardians":[{"id":"g2a","name":"Priya Ashby","rel":"Grandmother","phone":"951-555-0348","email":"ashby.family@example.com","note":"","ok":true,"idCheck":false,"primary":true}],"emergency":[],"pickup":[{"id":"u2","name":"Uncle Ben","rel":"Aunt","phone":"951-555-0279","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"noteList":[{"id":"n2general192","date":"2026-07-17","cat":"general","text":"Loves the sandbox. Will stay out there all morning if allowed.","pin":false}],"terms":[{"id":"t_d2_0","start":"2026-02-07","end":"","section":"active","program":"infant","schedule":"FT","days":{"mon":true,"tue":true,"wed":true,"thu":true,"fri":true},"rateBasis":"weekly","rate":435,"discountType":"none","discountValue":0,"rcoe":170.14,"dateNote":""}]},{"id":"c_d7","name":"Nora Whitlock","dob":"2025-10-22","allergies":"","care":"","guardians":[{"id":"g7a","name":"Ola Whitlock","rel":"Father","phone":"951-555-8593","email":"whitlock.family@example.com","note":"","ok":true,"idCheck":false,"primary":true},{"id":"g7b","name":"Sam Whitlock","rel":"Stepfather","phone":"951-555-8264","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"emergency":[],"pickup":[{"id":"u7","name":"Ms. Adeyemi","rel":"Uncle","phone":"951-555-7159","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"noteList":[{"id":"n7behavior393","date":"2026-05-19","cat":"behavior","text":"Rough transition at drop-off; the blue blanket helps.","pin":false}],"terms":[{"id":"t_d7_0","start":"2026-04-25","end":"","section":"active","program":"infant","schedule":"PT","days":{"mon":true,"tue":false,"wed":true,"thu":false,"fri":false},"rateBasis":"daily","rate":110,"discountType":"none","discountValue":0,"rcoe":336.07,"dateNote":""}]},{"id":"c_d29","name":"Odell Keating","dob":"2023-02-05","allergies":"Egg \u2014 kitchen has the substitution list","care":"","guardians":[{"id":"g29a","name":"Dana Keating","rel":"Stepfather","phone":"951-555-2321","email":"keating.family@example.com","note":"","ok":true,"idCheck":false,"primary":true},{"id":"g29b","name":"Jordan Keating","rel":"Grandmother","phone":"951-555-2861","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"emergency":[],"pickup":[],"noteList":[{"id":"n29behavior956","date":"2026-04-10","cat":"behavior","text":"Big week \u2014 shared the blocks without being asked.","pin":false},{"id":"n29billing372","date":"2026-05-25","cat":"billing","text":"Switched to the monthly-on-the-1st schedule.","pin":false}],"terms":[{"id":"t_d29_0","start":"2026-06-22","end":"","section":"summer","program":"preschool","schedule":"PT","days":{"mon":true,"tue":true,"wed":true,"thu":false,"fri":true},"rateBasis":"daily","rate":95,"discountType":"none","discountValue":0,"rcoe":259.09,"dateNote":""}]},{"id":"c_d23","name":"Odell Nakamura","dob":"2023-06-03","allergies":"Dairy \u2014 soy milk sent from home","care":"Naps best in the corner cot.","guardians":[{"id":"g23a","name":"Renee Nakamura","rel":"Grandmother","phone":"951-555-7621","email":"nakamura.family@example.com","note":"","ok":true,"idCheck":false,"primary":true},{"id":"g23b","name":"Sam Nakamura","rel":"Grandmother","phone":"951-555-2339","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"emergency":[{"id":"e23","name":"Carmen Duarte","rel":"Grandfather","phone":"951-555-0857","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"pickup":[{"id":"u23","name":"Ms. Adeyemi","rel":"Aunt","phone":"951-555-6292","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"noteList":[],"terms":[{"id":"t_d23_0","start":"2026-03-24","end":"","section":"active","program":"preschool","schedule":"PT","days":{"mon":true,"tue":true,"wed":true,"thu":true,"fri":false},"rateBasis":"daily","rate":95,"discountType":"none","discountValue":0,"rcoe":0,"dateNote":""}]},{"id":"c_d31","name":"Odell Salgado","dob":"2021-07-27","allergies":"","care":"","guardians":[{"id":"g31b","name":"Jordan Salgado","rel":"Grandmother","phone":"951-555-7197","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"emergency":[{"id":"e31","name":"Carmen Oyelaran","rel":"Neighbor","phone":"951-555-9822","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"pickup":[],"noteList":[{"id":"n31billing864","date":"2026-07-08","cat":"billing","text":"Switched to the monthly-on-the-1st schedule.","pin":false}],"terms":[{"id":"t_d31_0","start":"2026-04-15","end":"","section":"leaving","program":"preschool","schedule":"FT","days":{"mon":true,"tue":true,"wed":true,"thu":true,"fri":true},"rateBasis":"weekly","rate":375,"discountType":"none","discountValue":0,"rcoe":170.14,"dateNote":""}]},{"id":"c_d15","name":"Odell Whitlock","dob":"2023-03-27","allergies":"No allergies, but no berries (dislikes)","care":"","guardians":[{"id":"g15a","name":"Priya Whitlock","rel":"Stepfather","phone":"951-555-7750","email":"whitlock.family@example.com","note":"","ok":true,"idCheck":false,"primary":true},{"id":"g15b","name":"Sam Whitlock","rel":"Stepfather","phone":"951-555-3542","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"emergency":[{"id":"e15","name":"Ruth Calloway","rel":"Uncle","phone":"951-555-3069","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"pickup":[{"id":"u15","name":"Ms. Adeyemi","rel":"Neighbor","phone":"951-555-6740","email":"","note":"","ok":false,"idCheck":false,"primary":false}],"noteList":[],"terms":[{"id":"t_d15_0","start":"2026-02-04","end":"","section":"active","program":"preschool","schedule":"FT","days":{"mon":true,"tue":true,"wed":true,"thu":true,"fri":true},"rateBasis":"weekly","rate":375,"discountType":"none","discountValue":0,"rcoe":0,"dateNote":""}]},{"id":"c_d6","name":"Poppy Calloway","dob":"2025-02-28","allergies":"","care":"","guardians":[{"id":"g6a","name":"Renee Calloway","rel":"Stepfather","phone":"951-555-6312","email":"calloway.family@example.com","note":"","ok":true,"idCheck":false,"primary":true}],"emergency":[{"id":"e6","name":"Ruth Duarte","rel":"Aunt","phone":"951-555-4314","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"pickup":[],"noteList":[{"id":"n6care451","date":"2026-07-27","cat":"care","text":"Naps hard from 12:30, needs the sound machine.","pin":false},{"id":"n6care531","date":"2026-08-01","cat":"care","text":"Still working on the spoon. Bring a second shirt.","pin":false}],"terms":[{"id":"t_d6_0","start":"2026-06-16","end":"","section":"active","program":"infant","schedule":"PT","days":{"mon":true,"tue":false,"wed":false,"thu":true,"fri":false},"rateBasis":"daily","rate":100,"discountType":"none","discountValue":0,"rcoe":0,"dateNote":""}]},{"id":"c_d3","name":"Poppy Halloran","dob":"2025-07-07","allergies":"No allergies, but no berries (dislikes)","care":"","guardians":[{"id":"g3a","name":"Marcus Halloran","rel":"Father","phone":"951-555-7334","email":"halloran.family@example.com","note":"","ok":true,"idCheck":false,"primary":true},{"id":"g3b","name":"Sam Halloran","rel":"Grandmother","phone":"951-555-6427","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"emergency":[{"id":"e3","name":"Ruth Keating","rel":"Grandfather","phone":"951-555-4081","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"pickup":[{"id":"u3","name":"Ms. Adeyemi","rel":"Neighbor","phone":"951-555-7525","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"noteList":[{"id":"n3care187","date":"2026-05-10","cat":"care","text":"Naps hard from 12:30, needs the sound machine.","pin":false}],"terms":[{"id":"t_d3_0","start":"2026-01-13","end":"","section":"active","program":"infant","schedule":"FT","days":{"mon":true,"tue":true,"wed":true,"thu":true,"fri":true},"rateBasis":"weekly","rate":435,"discountType":"percent","discountValue":10,"rcoe":0,"dateNote":""}]},{"id":"c_d5","name":"Theo Keating","dob":"2025-08-08","allergies":"Dairy \u2014 soy milk sent from home","care":"","guardians":[{"id":"g5a","name":"Marcus Keating","rel":"Stepfather","phone":"951-555-5522","email":"keating.family@example.com","note":"","ok":true,"idCheck":false,"primary":true}],"emergency":[{"id":"e5","name":"Carmen Halloran","rel":"Grandfather","phone":"951-555-0674","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"pickup":[],"noteList":[{"id":"n5family21","date":"2026-08-21","cat":"family","text":"Baby sister due in November.","pin":true},{"id":"n5family68","date":"2026-06-11","cat":"family","text":"Parents separated; both are on the pickup list and both want updates.","pin":true},{"id":"n5billing74","date":"2026-04-15","cat":"billing","text":"Paying two weeks ahead through the fall.","pin":false}],"terms":[{"id":"t_d5_0","start":"2026-03-14","end":"","section":"active","program":"infant","schedule":"PT","days":{"mon":false,"tue":true,"wed":false,"thu":false,"fri":true},"rateBasis":"daily","rate":85,"discountType":"none","discountValue":0,"rcoe":0,"dateNote":""}]},{"id":"c_d9","name":"Tobias Ashby","dob":"2023-01-25","allergies":"","care":"","guardians":[{"id":"g9a","name":"Renee Ashby","rel":"Grandmother","phone":"951-555-1377","email":"ashby.family@example.com","note":"","ok":true,"idCheck":false,"primary":true}],"emergency":[{"id":"e9","name":"Bill Mora","rel":"Uncle","phone":"951-555-0276","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"pickup":[],"noteList":[],"terms":[{"id":"t_d9_0","start":"2026-04-15","end":"","section":"active","program":"preschool","schedule":"FT","days":{"mon":true,"tue":true,"wed":true,"thu":true,"fri":true},"rateBasis":"weekly","rate":375,"discountType":"none","discountValue":0,"rcoe":336.07,"dateNote":""}]},{"id":"c_d12","name":"Tobias Lindqvist","dob":"2021-11-06","allergies":"","care":"","guardians":[{"id":"g12a","name":"Marcus Lindqvist","rel":"Grandmother","phone":"951-555-9487","email":"lindqvist.family@example.com","note":"","ok":true,"idCheck":false,"primary":true},{"id":"g12b","name":"Nia Lindqvist","rel":"Mother","phone":"951-555-8344","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"emergency":[{"id":"e12","name":"Bill Ashby","rel":"Grandfather","phone":"951-555-0820","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"pickup":[],"noteList":[{"id":"n12general95","date":"2026-05-03","cat":"general","text":"Loves the sandbox. Will stay out there all morning if allowed.","pin":false},{"id":"n12billing469","date":"2026-07-26","cat":"billing","text":"Switched to the monthly-on-the-1st schedule.","pin":false},{"id":"n12behavior275","date":"2026-05-16","cat":"behavior","text":"Rough transition at drop-off; the blue blanket helps.","pin":false}],"terms":[{"id":"t_d12_0","start":"2026-07-24","end":"","section":"active","program":"preschool","schedule":"FT","days":{"mon":true,"tue":true,"wed":true,"thu":true,"fri":true},"rateBasis":"weekly","rate":375,"discountType":"none","discountValue":0,"rcoe":0,"dateNote":""}]},{"id":"c_d20","name":"Tobias Prescott","dob":"2023-04-08","allergies":"","care":"","guardians":[{"id":"g20a","name":"Priya Prescott","rel":"Grandmother","phone":"951-555-7066","email":"prescott.family@example.com","note":"","ok":true,"idCheck":false,"primary":true},{"id":"g20b","name":"Jordan Prescott","rel":"Mother","phone":"951-555-3746","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"emergency":[{"id":"e20","name":"Ruth Duarte","rel":"Uncle","phone":"951-555-9121","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"pickup":[{"id":"u20","name":"Ms. Adeyemi","rel":"Family friend","phone":"951-555-7940","email":"","note":"","ok":true,"idCheck":true,"primary":false}],"noteList":[{"id":"n20behavior122","date":"2026-07-26","cat":"behavior","text":"Big week \u2014 shared the blocks without being asked.","pin":false},{"id":"n20billing858","date":"2026-05-15","cat":"billing","text":"Switched to the monthly-on-the-1st schedule.","pin":false},{"id":"n20care264","date":"2026-07-26","cat":"care","text":"Naps hard from 12:30, needs the sound machine.","pin":false}],"terms":[{"id":"t_d20_0","start":"2026-06-09","end":"","section":"active","program":"preschool","schedule":"PT","days":{"mon":true,"tue":true,"wed":true,"thu":false,"fri":false},"rateBasis":"daily","rate":85,"discountType":"none","discountValue":0,"rcoe":259.09,"dateNote":""}]},{"id":"c_d30","name":"Winnie Ibarra","dob":"2022-03-26","allergies":"","care":"","guardians":[{"id":"g30a","name":"Tomas Ibarra","rel":"Stepfather","phone":"951-555-0641","email":"ibarra.family@example.com","note":"","ok":true,"idCheck":false,"primary":true},{"id":"g30b","name":"Nia Ibarra","rel":"Mother","phone":"951-555-9430","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"emergency":[{"id":"e30","name":"Maya Halloran","rel":"Neighbor","phone":"951-555-4099","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"pickup":[],"noteList":[{"id":"n30billing738","date":"2026-05-13","cat":"billing","text":"Paying two weeks ahead through the fall.","pin":false},{"id":"n30general614","date":"2026-04-16","cat":"general","text":"Loves the sandbox. Will stay out there all morning if allowed.","pin":false}],"terms":[{"id":"t_d30_0","start":"2026-04-02","end":"","section":"leaving","program":"preschool","schedule":"FT","days":{"mon":true,"tue":true,"wed":true,"thu":true,"fri":true},"rateBasis":"weekly","rate":375,"discountType":"none","discountValue":0,"rcoe":0,"dateNote":""}]},{"id":"c_d18","name":"Winnie Whitlock","dob":"2022-05-17","allergies":"","care":"","guardians":[{"id":"g18a","name":"Priya Whitlock","rel":"Grandmother","phone":"951-555-0540","email":"whitlock.family@example.com","note":"","ok":true,"idCheck":false,"primary":true},{"id":"g18b","name":"Alexis Whitlock","rel":"Mother","phone":"951-555-2665","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"emergency":[{"id":"e18","name":"Bill Calloway","rel":"Neighbor","phone":"951-555-6617","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"pickup":[{"id":"u18","name":"Ms. Adeyemi","rel":"Aunt","phone":"951-555-3765","email":"","note":"","ok":true,"idCheck":true,"primary":false}],"noteList":[{"id":"n18billing535","date":"2026-04-26","cat":"billing","text":"Paying two weeks ahead through the fall.","pin":false}],"terms":[{"id":"t_d18_0","start":"2026-04-16","end":"","section":"active","program":"preschool","schedule":"PT","days":{"mon":false,"tue":true,"wed":true,"thu":true,"fri":true},"rateBasis":"daily","rate":70,"discountType":"none","discountValue":0,"rcoe":259.09,"dateNote":""}]},{"id":"c_d4","name":"Wren Lindqvist","dob":"2025-11-18","allergies":"Egg \u2014 kitchen has the substitution list","care":"","guardians":[{"id":"g4a","name":"Renee Lindqvist","rel":"Grandmother","phone":"951-555-4006","email":"lindqvist.family@example.com","note":"","ok":true,"idCheck":false,"primary":true}],"emergency":[{"id":"e4","name":"Bill Whitlock","rel":"Neighbor","phone":"951-555-8620","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"pickup":[{"id":"u4","name":"Grandma Vi","rel":"Uncle","phone":"951-555-3842","email":"","note":"","ok":true,"idCheck":false,"primary":false}],"noteList":[],"terms":[{"id":"t_d4_0","start":"2026-02-24","end":"","section":"active","program":"infant","schedule":"FT","days":{"mon":true,"tue":true,"wed":true,"thu":true,"fri":true},"rateBasis":"weekly","rate":435,"discountType":"none","discountValue":0,"rcoe":336.07,"dateNote":""}]}];
-
-/* ---------- published tuition, from schoolhousedaycare.org/tuition ---------- */
-const CARD = {
-  infant:    { label:'Infant & Toddler', short:'Infant', weekly:435, daily:110, minDays:2, maxAge:2,  ratio:4  },
-  preschool: { label:'Preschool & TK',   short:'Preschool', weekly:375, daily:95, minDays:2, maxAge:5, ratio:12 },
-  halfday:   { label:'Half day, 8–12',   short:'Half day',  weekly:275, daily:null, minDays:0, maxAge:5, ratio:12 }
+{
+/* =====================================================================
+   1. CONFIG — the only block you should need to touch to go live
+   ---------------------------------------------------------------------
+   USE_API          false = data lives in this browser (localStorage)
+                    true  = every read/write goes to the AWS API below
+   SHOW_DEMO_DATA   true  = load DEMO (sample work orders) when the
+                    local store is empty. Ignored when USE_API is true.
+   SHOW_ROLE_SWITCHER  demo-only "Viewing as" menu. Turn off when real
+                    sign-in (Cognito, etc.) sets CURRENT_USER.
+   API_BASE         API Gateway invoke URL, no trailing slash
+   API_KEY          optional; sent as x-api-key if set
+   ===================================================================== */
+const CONFIG={
+ APP_NAME:'SignFlow',
+ USE_API:false,
+ SHOW_DEMO_DATA:true,
+ SHOW_ROLE_SWITCHER:true,
+ API_BASE:'https://YOUR-API-ID.execute-api.us-west-2.amazonaws.com/prod',
+ API_KEY:'',
+ STORAGE_KEY:'signflow-v2',
+ CURRENT_USER:{name:'Gerardo',role:'scheduler'}
 };
-const NOTE_CATS = [['billing','Billing'],['behavior','Behavior'],['family','Family & parents'],['care','Daily care'],['general','General']];
-const DAYS = [['mon','Monday','M'],['tue','Tuesday','T'],['wed','Wednesday','W'],['thu','Thursday','T'],['fri','Friday','F']];
-const YEAR = 2026;
-const GROUPS = [
-  ['active','Enrolled'], ['monthly','Monthly billing'], ['expected','Starting soon'],
-  ['summer','Summer only'], ['leaving','Leaving for TK'], ['archived','No longer attending']
+
+/* Settings the shop can change. Saved with the data (PUT /settings). */
+const DEFAULT_SETTINGS={
+ installRate:105,                     // install hours = install price ÷ this
+ capacity:{press:48,print:160,application:160,sewing:80,signShop:80,paint:80,fabrication:120,cnc:80,install:600}, // hours per week, 2 shifts
+ leadTimes:[                          // CONFIRM with Gerardo: copy of the lead-time sheet
+  {label:'Banners, flags or decals',days:5},
+  {label:'Small signs or plaques',days:7},
+  {label:'Unit, ADA or room IDs',days:10},
+  {label:'Illuminated cabinet sign',days:21},
+  {label:'Sign package',days:28},
+  {label:'Monument',days:42}
+ ],
+ reps:['ROT','RC','AH','SM','DC','LH','AP'],
+ billingTypes:['PB','P','NC','TM','PVB']
+};
+
+/* Fixed app vocabulary */
+const DEPARTMENTS=[
+ {key:'press',label:'Press',color:'#1240e0'},
+ {key:'print',label:'Print',color:'#0ea5e9'},
+ {key:'application',label:'Application',color:'#14b8a6'},
+ {key:'sewing',label:'Sewing',color:'#a855f7'},
+ {key:'signShop',label:'Sign Shop',color:'#f59e0b'},
+ {key:'paint',label:'Paint',color:'#ec4899'},
+ {key:'fabrication',label:'Fabrication',color:'#64748b'},
+ {key:'cnc',label:'CNC',color:'#84cc16'}
 ];
-const AVATAR = ['var(--sky)','var(--grass)','var(--sun)','var(--coral)','var(--grape)'];
-const KEY = 'schoolhouse-demo-v2';
-
-/* ---------- storage ---------- */
-const store = {
-  async load(){
-    try{ if(window.storage){ const r = await window.storage.get(KEY); if(r&&r.value) return JSON.parse(r.value); } }catch(e){}
-    try{ const v = window.localStorage && localStorage.getItem(KEY); if(v) return JSON.parse(v); }catch(e){}
-    return null;
-  },
-  async save(data){
-    const s = JSON.stringify(data);
-    try{ if(window.storage) await window.storage.set(KEY, s); }catch(e){}
-    try{ if(window.localStorage) localStorage.setItem(KEY, s); }catch(e){}
-  }
+const ROUTES=['Install','Delivery','Customer pickup','Shipping'];
+const STAGES=['Queued','In production','Production complete','Installed','Closed'];
+const ROLES={
+ scheduler:{label:'Gerardo · Scheduler',name:'Gerardo'},
+ sales:{label:'Sales rep',name:'Sales'},
+ coordinator:{label:'Install coordinator',name:'Install coordinator'},
+ installer:{label:'Installer (iPad)',name:'Installer'}
 };
 
-let students = [], tab = 'active', drTab = 'details', noteFilter = 'all';
-let editing = null, draft = null, saveTimer = null, undoBuf = null, undoTimer = null;
+/* ===== date helpers (local dates, YYYY-MM-DD strings) ===== */
+const TODAY=new Date();TODAY.setHours(0,0,0,0);
+const pad=n=>String(n).padStart(2,'0');
+const isoDate=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const daysFromToday=n=>{const d=new Date(TODAY);d.setDate(d.getDate()+n);return isoDate(d)};
+const parseDate=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const daysUntil=s=>Math.round((parseDate(s)-TODAY)/864e5);
+const fmtDate=s=>{if(!s)return'';const d=parseDate(s);return d.toLocaleDateString('en-US',d.getFullYear()===TODAY.getFullYear()?{month:'short',day:'numeric'}:{month:'short',day:'numeric',year:'numeric'})};
+const stamp=()=>new Date().toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 
-const $ = id => document.getElementById(id);
-const money = n => '$' + (Math.round(n*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-const money0 = n => '$' + Math.round(n).toLocaleString('en-US');
-const uid = p => (p||'s') + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
-const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const today = () => new Date().toISOString().slice(0,10);
-const initials = n => n.trim().split(/\s+/).map(w => w[0]).slice(0,2).join('').toUpperCase() || '?';
-const avatarFor = s => AVATAR[[...s.name].reduce((a,c) => a + c.charCodeAt(0), 0) % AVATAR.length];
-const telHref = p => 'tel:' + String(p||'').replace(/[^\d+]/g,'');
-
-/* ---------- enrolment terms ---------- */
-function currentTerm(c){
-  const t = c.terms || [];
-  if(!t.length) return blankTerm();
-  const now = today();
-  return t.find(x => (x.start||'') <= now && (!x.end || x.end > now))
-      || t.filter(x => (x.start||'') <= now).sort((a,b) => (b.start||'').localeCompare(a.start||''))[0]
-      || t.slice().sort((a,b) => (a.start||'').localeCompare(b.start||''))[0];
-}
-const sectionOf = c => currentTerm(c).section || 'active';
-const programOf = c => currentTerm(c).program || 'preschool';
-function annualOf(c){ return (c.terms||[]).reduce((a,t) => a + calc(t).annual, 0); }
-
-/* ---------- the math, per term ---------- */
-function calc(s){
-  const dayCount = DAYS.filter(([k]) => s.days && s.days[k]).length;
-  const weekly = s.rateBasis === 'weekly' ? (+s.rate||0) : (+s.rate||0) * dayCount;
-  let discount = 0;
-  if(s.discountType === 'percent') discount = weekly * (+s.discountValue||0) / 100;
-  else if(s.discountType === 'amount') discount = (+s.discountValue||0);
-  const rcoe = +s.rcoe || 0;
-  const parent = Math.max(0, weekly - discount - rcoe);
-  const weeks = weeksIn(s);
-  const card = CARD[s.program] || CARD.preschool;
-  const cardWeekly = s.rateBasis === 'weekly' ? card.weekly : (card.daily || card.weekly) * dayCount;
-  return { dayCount, weekly, discount, rcoe, parent, weeks, annual: (parent + rcoe) * weeks,
-           monthly: parent * 52 / 12, card, cardWeekly,
-           belowCard: Math.max(0, cardWeekly - weekly),
-           underMin: dayCount > 0 && dayCount < card.minDays,
-           fullySubsidised: rcoe > 0 && parent === 0 };
-}
-function weeksIn(s){
-  const jan = Date.UTC(YEAR,0,1), dec = Date.UTC(YEAR,11,31);
-  const p = d => { if(!d) return null; const [y,m,dd] = d.split('-').map(Number); return Date.UTC(y,m-1,dd); };
-  const from = Math.max(p(s.start) ?? jan, jan);
-  const to   = Math.min(p(s.end) ?? dec, dec);
-  return to <= from ? 0 : Math.round((to - from) / 604800000);
-}
-function ageOf(s){
-  if(!s.dob) return null;
-  const [y,m,d] = s.dob.split('-').map(Number);
-  const n = new Date();
-  let months = (n.getFullYear() - y) * 12 + (n.getMonth()+1 - m);
-  if(n.getDate() < d) months--;
-  if(months < 0) return null;
-  return { months, years: Math.floor(months/12),
-           label: months < 24 ? `${months} mo` : `${Math.floor(months/12)}y ${months%12}m` };
-}
-function agingUp(s){
-  const a = ageOf(s);
-  if(!a) return '';
-  if(programOf(s) === 'infant' && a.years >= 2) return 'Old enough for the Preschool room and rate.';
-  if(programOf(s) !== 'infant' && a.years >= 5 && sectionOf(s) !== 'leaving') return 'Turning TK age — worth planning the transition.';
-  return '';
-}
-/* things worth flagging on the child's own card */
-function issues(s){
-  const c = calc(currentTerm(s)), out = [];
-  if(c.underMin) out.push(`Enrolled ${c.dayCount} day a week; the card sets a two day minimum.`);
-  const up = agingUp(s); if(up) out.push(up);
-  (s.noteList||[]).filter(n => n.pin).forEach(n => out.push(n.text));
-  return out;
-}
-/* profile gaps — counted and filterable, but not shouted on every card */
-function gaps(s){
-  const out = [];
-  if(!(s.emergency||[]).length && !(s.guardians||[]).length) out.push('emergency contact');
-  if(!(s.pickup||[]).some(p => p.ok !== false) && !(s.guardians||[]).length) out.push('approved pickup');
-  return out;
-}
-
-/* ---------- ledger + week ---------- */
-function enrolledList(){ return students.filter(s => ['active','monthly'].includes(sectionOf(s))); }
-
-function renderLedger(){
-  const en = enrolledList();
-  const t = en.reduce((a,s) => { const c = calc(currentTerm(s)); a.parent += c.parent; a.rcoe += c.rcoe; a.below += c.belowCard; if(c.belowCard > .5) a.n++; return a; }, {parent:0,rcoe:0,below:0,n:0});
-  const annual = students.filter(s => sectionOf(s) !== 'archived').reduce((a,s) => a + annualOf(s), 0);
-  const needs = students.filter(s => sectionOf(s) !== 'archived' && issues(s).length).length;
-  const togo = students.filter(s => sectionOf(s) !== 'archived' && gaps(s).length).length;
-  $('ledger').innerHTML = `
-    <div class="led"><i>Families pay weekly</i><b>${money0(t.parent)}</b><small>collected from parents</small></div>
-    <div class="led"><i>RCOE pays weekly</i><b>${money0(t.rcoe)}</b><small>subsidy portion</small></div>
-    <div class="led"><i>Projected ${YEAR}</i><b>${money0(annual)}</b><small>all groups, prorated</small></div>
-    <div class="led"><i>Below card rate</i><b>${money0(t.below)}</b><small>${t.n} children on older rates</small></div>
-    <div class="led"><i>Needs a look</i><b>${needs}</b><small>${en.length} enrolled right now</small></div>
-    <div class="led"><i>Profiles to finish</i><b>${togo}</b><small>missing contact details</small></div>`;
-  $('cnt').textContent = `${students.length} children on the list`;
-}
-
-function renderWeek(){
-  const en = enrolledList();
-  const todayIdx = new Date().getDay() - 1;
-  $('week').innerHTML = DAYS.map(([k,full],i) => {
-    const on = en.filter(s => currentTerm(s).days && currentTerm(s).days[k]);
-    const inf = on.filter(s => programOf(s) === 'infant').length;
-    const pre = on.length - inf;
-    const staff = Math.ceil(inf / CARD.infant.ratio) + Math.ceil(pre / CARD.preschool.ratio);
-    return `<div class="wd${i === todayIdx ? ' today' : ''}">
-      <h4>${full.slice(0,3)}<em>${on.length}</em></h4>
-      <div class="split">${inf} infant · ${pre} preschool</div>
-      <div class="staff">Staff needed: <b>${staff}</b></div>
-    </div>`;
-  }).join('');
-}
-
-/* ---------- roster ---------- */
-function matches(s, q){
-  if(!q) return true;
-  const hay = [s.name, ...(s.noteList||[]).map(n => n.text),
-    ...(s.guardians||[]).map(p => p.name+' '+p.phone), ...(s.emergency||[]).map(p => p.name+' '+p.phone),
-    ...(s.pickup||[]).map(p => p.name+' '+p.phone), s.allergies, s.care].join(' ').toLowerCase();
-  return hay.includes(q);
-}
-function visible(){
-  const q = $('q').value.trim().toLowerCase();
-  const room = $('fRoom').value, sched = $('fSched').value, flag = $('fFlag').value, sort = $('fSort').value;
-  let list = students.filter(s => tab === 'all' ? true : sectionOf(s) === tab);
-  list = list.filter(s => matches(s, q));
-  if(room) list = list.filter(s => programOf(s) === room);
-  if(sched) list = list.filter(s => currentTerm(s).schedule === sched);
-  if(flag === 'legacy')   list = list.filter(s => calc(currentTerm(s)).belowCard > .5);
-  if(flag === 'rcoe')     list = list.filter(s => (+currentTerm(s).rcoe||0) > 0);
-  if(flag === 'review')   list = list.filter(s => issues(s).length);
-  if(flag === 'allergy')  list = list.filter(s => (s.allergies||'').trim());
-  if(flag === 'nocontact')list = list.filter(s => !(s.emergency||[]).length && !(s.guardians||[]).length);
-  if(flag === 'nopickup') list = list.filter(s => !(s.pickup||[]).some(p => p.ok !== false) && !(s.guardians||[]).length);
-  if(flag === 'agingup')  list = list.filter(s => agingUp(s));
-  const key = { name: s => s.name.toLowerCase(), parent: s => -calc(currentTerm(s)).parent,
-                weekly: s => -calc(currentTerm(s)).weekly,
-                start: s => currentTerm(s).start || '9999', age: s => (ageOf(s) ? ageOf(s).months : 9999) }[sort];
-  const order = s => GROUPS.findIndex(g => g[0] === sectionOf(s));
-  return list.sort((a,b) => {
-    if(tab === 'all' && order(a) !== order(b)) return order(a) - order(b);
-    return key(a) > key(b) ? 1 : key(a) < key(b) ? -1 : 0;
-  });
-}
-function renderTabs(){
-  $('tabs').innerHTML = GROUPS.map(([k,label]) => {
-    const n = students.filter(s => sectionOf(s) === k).length;
-    if(k === 'archived' && !n) return '';
-    return `<button class="tab" role="tab" data-tab="${k}" aria-selected="${tab===k}">${label}<span class="cnt">${n}</span></button>`;
-  }).join('') + `<button class="tab" role="tab" data-tab="all" aria-selected="${tab==='all'}">Everyone<span class="cnt">${students.length}</span></button>`;
-}
-function renderRoster(){
-  const list = visible(), el = $('roster');
-  if(!list.length){
-    el.innerHTML = `<div class="empty"><h3>Nothing here yet</h3><p>Add a child, or clear the filters to see the rest of the list.</p>
-      <button class="btn btn-primary" onclick="openDrawer(null)">Add child</button></div>`;
-    return;
-  }
-  let html = '', last = null;
-  for(const s of list){
-    if(tab === 'all' && sectionOf(s) !== last){
-      last = sectionOf(s);
-      html += `<div class="grouphdr">${(GROUPS.find(g => g[0] === last)||[,'Other'])[1]}</div>`;
-    }
-    html += cardHtml(s);
-  }
-  el.innerHTML = html;
-}
-function cardHtml(s){
-  const term = currentTerm(s), c = calc(term), age = ageOf(s), probs = issues(s);
-  const nTerms = (s.terms||[]).length;
-  const dates = term.start ? fmtDate(term.start) + (term.end ? ' → ' + fmtDate(term.end) : '') : (term.dateNote || 'No start date');
-  const roomCls = term.program === 'infant' ? 'p-infant' : term.program === 'halfday' ? 'p-half' : 'p-pre';
-  return `<article class="card${probs.length ? ' flagged' : ''}" data-id="${s.id}">
-    <div class="avatar" style="background:${avatarFor(s)}" onclick="openDrawer('${s.id}')">${esc(initials(s.name))}</div>
-    <div class="c-main" onclick="openDrawer('${s.id}')">
-      <div class="c-name">${esc(s.name)}${age ? `<span style="font-size:13px;color:var(--muted);font-weight:500">${age.label}</span>` : ''}</div>
-      <div class="c-meta">
-        <span class="pill ${term.schedule === 'FT' ? 'p-ft' : 'p-pt'}">${term.schedule === 'FT' ? 'Full time' : 'Part time'}</span>
-        <span class="pill ${roomCls}">${c.card.short}</span>
-        ${(s.allergies||'').trim() ? `<span class="pill p-allergy">Allergy</span>` : ''}
-        ${c.rcoe > 0 ? `<span class="pill p-sub">RCOE ${money0(c.rcoe)}</span>` : ''}
-        ${c.belowCard > .5 ? `<span class="pill p-legacy">${money0(c.belowCard)} under card</span>` : ''}
-        ${nTerms > 1 ? `<span class="pill p-change">${nTerms} rate periods</span>` : ''}
-        <span>${dates}</span>
-      </div>
-    </div>
-    <div class="c-right">
-      <div class="punch" role="group" aria-label="Days for ${esc(s.name)}">
-        ${DAYS.map(([k,full,ltr]) => `<button type="button" class="${term.days && term.days[k] ? 'on' : ''}" data-day="${k}" data-id="${s.id}"
-          aria-pressed="${!!(term.days && term.days[k])}" aria-label="${full}">${ltr}</button>`).join('')}
-      </div>
-      <div class="money" onclick="openDrawer('${s.id}')">
-        <b>${money(c.parent)}</b><small>parent, per week</small>
-        ${c.discount > 0 ? `<span class="rc">less ${money(c.discount)} discount</span>` : ''}
-      </div>
-    </div>
-    ${probs.length ? `<div class="flagnote"><b>Check:</b><span>${esc(probs.join(' · '))}</span></div>` : ''}
-  </article>`;
-}
-function fmtDate(d){
-  if(!d) return '';
-  const [y,m,dd] = d.split('-').map(Number);
-  return new Date(Date.UTC(y,m-1,dd)).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'2-digit',timeZone:'UTC'});
-}
-function render(){ renderLedger(); renderWeek(); renderTabs(); renderRoster(); }
-
-/* ================= DRAWER ================= */
-function blankTerm(){
-  return { id: uid('t'), start: today(), end:'', section:'active', program:'preschool', schedule:'PT',
-           days:{mon:false,tue:false,wed:false,thu:false,fri:false},
-           rateBasis:'daily', rate:CARD.preschool.daily, discountType:'none', discountValue:0, rcoe:0, dateNote:'' };
-}
-function blank(){
-  return { id: uid('c'), name:'', dob:'', allergies:'', care:'',
-           guardians:[], emergency:[], pickup:[], noteList:[], terms:[blankTerm()] };
-}
-/* the term the Details tab is editing */
-let termId = null;
-function editTerm(){
-  return (draft.terms||[]).find(t => t.id === termId) || currentTerm(draft);
-}
-window.openDrawer = function(id){
-  editing = id;
-  draft = id ? JSON.parse(JSON.stringify(students.find(s => s.id === id))) : blank();
-  ['guardians','emergency','pickup','noteList'].forEach(k => { if(!Array.isArray(draft[k])) draft[k] = []; });
-  drTab = 'details'; noteFilter = 'all'; termId = currentTerm(draft).id;
-  $('drDelete').style.visibility = id ? 'visible' : 'hidden';
-  paintDrawer();
-  $('drawer').classList.add('open'); $('scrim').classList.add('open');
-  setTimeout(() => { const f = $('f_name'); if(f) f.focus(); }, 220);
-};
-function closeDrawer(){
-  $('drawer').classList.remove('open'); $('scrim').classList.remove('open');
-  document.body.classList.remove('printing');
-  editing = null; draft = null;
-}
-const DRTABS = [['details','Details'],['people','People'],['notes','Notes'],['statement','Statement']];
-function paintDrawer(){
-  const age = ageOf(draft);
-  $('drName').innerHTML = `<span class="avatar" style="background:${draft.name ? avatarFor(draft) : 'var(--muted)'}">${esc(initials(draft.name||'?'))}</span>
-    <span style="min-width:0"><span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(draft.name || 'Add child')}</span>
-    <span class="dr-sub">${age ? age.label + ' · ' : ''}${CARD[editTerm().program].label}</span></span>`;
-  $('drTabs').innerHTML = DRTABS.map(([k,l]) => {
-    const n = k === 'notes' ? (draft.noteList||[]).length
-            : k === 'people' ? (draft.guardians||[]).length + (draft.emergency||[]).length + (draft.pickup||[]).length : 0;
-    return `<button data-drtab="${k}" class="${drTab===k?'on':''}">${l}${n ? ` <span style="opacity:.8">${n}</span>` : ''}</button>`;
-  }).join('');
-  const body = $('drBody');
-  body.innerHTML = drTab === 'details' ? detailsHtml()
-                 : drTab === 'people'  ? peopleHtml()
-                 : drTab === 'notes'   ? notesHtml() : statementHtml();
-  if(drTab === 'details'){ const t = editTerm(); seg('segSched', t.schedule); seg('segBasis', t.rateBasis); drawCalc(); }
-  body.scrollTop = 0;
-}
-function seg(id, val){ const e = $(id); if(e) [...e.children].forEach(b => b.classList.toggle('on', b.dataset.v === val)); }
-
-/* ---------- details tab ---------- */
-function detailsHtml(){
-  const t = editTerm();
-  const many = (draft.terms||[]).length > 1;
-  return `
-  ${many ? termPickerHtml() : ''}
-  ${(draft.allergies||'').trim() ? `<div class="alert"><b>Allergy &amp; dietary</b>${esc(draft.allergies)}</div>` : ''}
-  <div class="field"><label for="f_name">Child's name</label><input id="f_name" data-f="name" value="${esc(draft.name)}" autocomplete="off"></div>
-  <div class="row2">
-    <div class="field"><label for="f_dob">Date of birth</label><input id="f_dob" data-f="dob" type="date" value="${esc(draft.dob)}"></div>
-    <div class="field"><label for="f_program">Program</label>
-      <select id="f_program" data-f="program">
-        ${Object.entries(CARD).map(([k,v]) => `<option value="${k}" ${t.program===k?'selected':''}>${v.label}</option>`).join('')}
-      </select></div>
-  </div>
-  <div class="field"><label>Schedule</label>
-    <div class="seg" id="segSched"><button type="button" data-v="PT">Part time</button><button type="button" data-v="FT">Full time</button></div></div>
-  <div class="field"><label>Days enrolled</label>
-    <div class="punch" id="segDays">${DAYS.map(([k,full,ltr]) => `<button type="button" data-fday="${k}" class="${t.days[k]?'on':''}" aria-pressed="${!!t.days[k]}" aria-label="${full}">${ltr}</button>`).join('')}</div>
-    <p class="hint" id="daysHint"></p></div>
-  <div class="field"><label>How the rate is charged</label>
-    <div class="seg" id="segBasis"><button type="button" data-v="daily">Per day</button><button type="button" data-v="weekly">Flat per week</button></div></div>
-  <div class="row2">
-    <div class="field"><label for="f_rate">Rate</label><input id="f_rate" data-f="rate" type="number" step="0.01" min="0" inputmode="decimal" value="${t.rate||''}"></div>
-    <div class="field"><label for="f_rcoe">RCOE pays</label><input id="f_rcoe" data-f="rcoe" type="number" step="0.01" min="0" inputmode="decimal" value="${t.rcoe||''}"></div>
-  </div>
-  <div id="rateCard"></div>
-  <div class="row2" style="margin-top:13px">
-    <div class="field"><label for="f_discountType">Discount</label>
-      <select id="f_discountType" data-f="discountType">
-        <option value="none" ${t.discountType==='none'?'selected':''}>None</option>
-        <option value="percent" ${t.discountType==='percent'?'selected':''}>Percent off</option>
-        <option value="amount" ${t.discountType==='amount'?'selected':''}>Dollars off</option>
-      </select></div>
-    <div class="field"><label for="f_discountValue">Amount</label><input id="f_discountValue" data-f="discountValue" type="number" step="0.01" min="0" inputmode="decimal" value="${t.discountValue||''}" ${t.discountType==='none'?'disabled':''}></div>
-  </div>
-  <div class="row2">
-    <div class="field"><label for="f_start">Start date</label><input id="f_start" data-f="start" type="date" value="${esc(t.start)}"></div>
-    <div class="field"><label for="f_end">Last day <span style="text-transform:none;font-weight:400">(optional)</span></label><input id="f_end" data-f="end" type="date" value="${esc(t.end)}"></div>
-  </div>
-  <div class="field"><label for="f_section">Group</label>
-    <select id="f_section" data-f="section">${GROUPS.map(([k,l]) => `<option value="${k}" ${t.section===k?'selected':''}>${l}</option>`).join('')}</select></div>
-  <div class="field"><label for="f_allergies">Allergies &amp; dietary needs</label>
-    <textarea id="f_allergies" data-f="allergies" placeholder="Meals are served, so anything the kitchen needs to know">${esc(draft.allergies)}</textarea></div>
-  <div class="field"><label for="f_care">Daily care notes</label>
-    <textarea id="f_care" data-f="care" placeholder="Naps, comfort items, routines that help">${esc(draft.care)}</textarea></div>
-  <div class="calc" id="calc"></div>
-  <button class="btn btn-sm" style="width:100%;margin-top:10px" id="btnRateChange">Record a rate change</button>
-  <p class="hint">Ends this period today and starts a new one. The child's contacts and notes stay in one place.</p>`;
-}
-function termPickerHtml(){
-  const now = today();
-  return `<div class="field"><label>Rate periods for this child</label>
-    <div style="display:flex;gap:6px;flex-wrap:wrap">
-      ${draft.terms.slice().sort((a,b) => (a.start||'').localeCompare(b.start||'')).map(t => {
-        const live = (t.start||'') <= now && (!t.end || t.end > now);
-        return `<button type="button" class="btn btn-xs" data-term="${t.id}"
-          style="${t.id===termId?'background:var(--ink);border-color:var(--ink);color:#fff':''}">
-          ${t.start ? fmtDate(t.start) : '?'}${t.end ? '–'+fmtDate(t.end) : '→'}${live?' •':''}</button>`;
-      }).join('')}
-    </div>
-    <p class="hint">Editing the highlighted period. • marks the one in effect today.
-      ${draft.terms.length > 1 ? `<button type="button" class="btn btn-xs btn-danger" id="btnDelTerm" style="margin-left:4px">Delete this period</button>` : ''}</p>
-  </div>`;
-}
-function cardRateFor(d){ const c = CARD[d.program]; return d.rateBasis === 'weekly' ? c.weekly : c.daily; }
-function drawCalc(){
-  if(drTab !== 'details') return;
-  const t = editTerm();
-  const c = calc(t), per = t.rateBasis === 'weekly' ? 'per week' : 'per day', cr = cardRateFor(t);
-  const same = cr != null && Math.abs(cr - (+t.rate||0)) < .005;
-  $('rateCard').innerHTML = cr == null
-    ? `<div class="cardrate"><span>Half day is billed at a flat ${money0(CARD.halfday.weekly)} a week.</span></div>`
-    : `<div class="cardrate"><span>${same ? `Matches the card: ${money0(cr)} ${per}.` : `Card rate is ${money0(cr)} ${per} — this child is at ${money0(t.rate||0)}.`}</span>
-       ${same ? '' : `<button type="button" id="useCard">Use card rate</button>`}</div>`;
-  if(!same && cr != null) $('useCard').onclick = () => { editTerm().rate = cr; $('f_rate').value = cr; drawCalc(); };
-  $('daysHint').innerHTML = c.dayCount
-    ? `<b>${c.dayCount} day${c.dayCount===1?'':'s'} a week.</b> Tuition is based on enrollment, not attendance.${c.underMin ? ' The card sets a two day minimum.' : ''}`
-    : 'Tap the days this child is enrolled.';
-  const basis = t.rateBasis === 'weekly' ? 'flat weekly rate' : `${money(t.rate||0)} × ${c.dayCount} day${c.dayCount===1?'':'s'}`;
-  $('calc').innerHTML = `<h4>What this adds up to</h4>
-    <div class="calcrow"><span>Weekly total <span style="color:var(--muted);font-size:12.5px">(${basis})</span></span><span>${money(c.weekly)}</span></div>
-    ${c.discount ? `<div class="calcrow neg"><span>Discount</span><span>−${money(c.discount)}</span></div>` : ''}
-    ${c.rcoe ? `<div class="calcrow neg"><span>RCOE pays</span><span>−${money(c.rcoe)}</span></div>` : ''}
-    <div class="calcrow"><span>Roughly per month</span><span>${money0(c.monthly)}</span></div>
-    <div class="calcrow"><span>This period in ${YEAR} <span style="color:var(--muted);font-size:12.5px">(${c.weeks} wk)</span></span><span>${money0(c.annual)}</span></div>
-    ${(draft.terms||[]).length > 1 ? `<div class="calcrow"><span>All periods in ${YEAR}</span><span>${money0(annualOf(draft))}</span></div>` : ''}
-    <div class="calcrow"><span>${c.fullySubsidised ? 'Family pays nothing' : 'Family pays weekly'}</span><span>${money(c.parent)}</span></div>`;
-}
-
-/* ---------- people tab ---------- */
-const LISTS = {
-  guardians: { title:'Parents & guardians', blurb:'Always allowed to pick up.', rel:'Mother, Father, Grandparent…' },
-  emergency: { title:'Emergency contacts', blurb:'Called if a parent cannot be reached.', rel:'Aunt, Neighbor, Family friend…' },
-  pickup:    { title:'Approved for pickup', blurb:'Anyone else allowed to collect this child.', rel:'Relationship to the child' }
-};
-function peopleHtml(){
-  return Object.entries(LISTS).map(([k,meta]) => `
-    <div class="sec">
-      <div class="sec-hd">
-        <div><h3>${meta.title}</h3><p>${meta.blurb}</p></div>
-        <button class="btn btn-xs" data-addperson="${k}">Add</button>
-      </div>
-      ${(draft[k]||[]).length ? draft[k].map(p => personHtml(k,p)).join('')
-        : `<p class="hint" style="margin:0 0 4px">Nobody added yet.</p>`}
-    </div>`).join('');
-}
-function personHtml(list, p){
-  const isPickup = list === 'pickup';
-  const allowed = p.ok !== false;
-  return `<div class="person${p._edit ? ' editing' : ''}" data-pid="${p.id}" data-plist="${list}">
-    <div class="top">
-      <div style="min-width:0">
-        <div class="nm">${esc(p.name || 'New contact')}</div>
-        <div class="rel">${esc(p.rel || '')}${p.rel && p.phone ? ' · ' : ''}${p.phone ? `<a href="${esc(telHref(p.phone))}">${esc(p.phone)}</a>` : ''}</div>
-        <div style="margin-top:5px;display:flex;gap:5px;flex-wrap:wrap">
-          ${isPickup ? `<span class="chip ${allowed?'ok':'no'}">${allowed ? 'Approved' : 'Not approved'}</span>` : ''}
-          ${p.idCheck ? `<span class="chip id">Check photo ID</span>` : ''}
-          ${list==='guardians' && p.primary ? `<span class="chip ok">Primary contact</span>` : ''}
-        </div>
-      </div>
-      <div style="display:flex;gap:5px;flex-shrink:0">
-        <button class="btn btn-xs" data-pedit="1">${p._edit ? 'Done' : 'Edit'}</button>
-        <button class="btn btn-xs btn-danger" data-pdel="1">Remove</button>
-      </div>
-    </div>
-    <div class="fields">
-      <div class="row2">
-        <div class="field"><label>Name</label><input data-p="name" value="${esc(p.name)}"></div>
-        <div class="field"><label>Relationship</label><input data-p="rel" value="${esc(p.rel)}" placeholder="${esc(LISTS[list].rel)}"></div>
-      </div>
-      <div class="row2">
-        <div class="field"><label>Phone</label><input data-p="phone" type="tel" value="${esc(p.phone)}"></div>
-        <div class="field"><label>Email</label><input data-p="email" type="email" value="${esc(p.email||'')}"></div>
-      </div>
-      <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;font-weight:600">
-        ${isPickup ? `<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-p="ok" ${allowed?'checked':''} style="width:auto"> Approved for pickup</label>` : ''}
-        <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-p="idCheck" ${p.idCheck?'checked':''} style="width:auto"> Check photo ID</label>
-        ${list==='guardians' ? `<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-p="primary" ${p.primary?'checked':''} style="width:auto"> Primary contact</label>` : ''}
-      </div>
-      <div class="field" style="margin-top:10px;margin-bottom:0"><label>Note</label><input data-p="note" value="${esc(p.note||'')}" placeholder="Anything staff should know"></div>
-    </div>
-  </div>`;
-}
-
-/* ---------- notes tab ---------- */
-function notesHtml(){
-  const all = (draft.noteList||[]).slice().sort((a,b) => (b.pin?1:0)-(a.pin?1:0) || (b.date||'').localeCompare(a.date||''));
-  const list = noteFilter === 'all' ? all : all.filter(n => n.cat === noteFilter);
-  return `
-  <div class="addbox">
-    <div class="row2">
-      <div class="field" style="margin-bottom:8px"><label for="nCat">Kind of note</label>
-        <select id="nCat">${NOTE_CATS.map(([k,l]) => `<option value="${k}">${l}</option>`).join('')}</select></div>
-      <div class="field" style="margin-bottom:8px"><label for="nDate">Date</label><input id="nDate" type="date" value="${today()}"></div>
-    </div>
-    <div class="field" style="margin-bottom:8px"><label for="nText">Note</label>
-      <textarea id="nText" placeholder="What happened, what was agreed, what to remember"></textarea></div>
-    <button class="btn btn-primary btn-sm" id="nAdd" style="width:100%">Add note</button>
-  </div>
-  <div class="notefilter">
-    <button data-nf="all" class="${noteFilter==='all'?'on':''}">All ${all.length}</button>
-    ${NOTE_CATS.map(([k,l]) => { const n = all.filter(x => x.cat === k).length;
-      return n ? `<button data-nf="${k}" class="${noteFilter===k?'on':''}">${l} ${n}</button>` : ''; }).join('')}
-  </div>
-  ${list.length ? list.map(noteHtml).join('') : `<p class="hint">No notes here yet.</p>`}`;
-}
-function noteHtml(n){
-  return `<div class="note ${n.cat}" data-nid="${n.id}">
-    <div class="nhd">
-      <span class="ncat">${(NOTE_CATS.find(c => c[0] === n.cat)||[,'Note'])[1]}${n.pin ? ' · pinned' : ''}</span>
-      <span class="ndate">${esc(n.date)}</span>
-    </div>
-    <p>${esc(n.text)}</p>
-    <div class="nact">
-      <button class="btn btn-xs" data-npin="1">${n.pin ? 'Unpin' : 'Pin to card'}</button>
-      <button class="btn btn-xs btn-danger" data-ndel="1">Delete</button>
-    </div>
-  </div>`;
-}
-
-/* ---------- statement tab ---------- */
-function statementHtml(){
-  const t = currentTerm(draft), c = calc(t);
-  const days = DAYS.filter(([k]) => t.days[k]).map(([,full]) => full).join(', ') || 'No days set';
-  const g = (draft.guardians||[])[0];
-  return `<div class="stmt" id="stmtArea">
-    <div class="stmt-hd">
-      <div><h3>Schoolhouse Daycare</h3>
-        <div style="font-size:12.5px;color:var(--muted)">Weekly tuition statement · ${fmtDate(today())}</div></div>
-      <div class="lic">LIC #334846754<br>Centers, LLC</div>
-    </div>
-    <table>
-      <tr><td><b>${esc(draft.name || 'Child')}</b>${g ? `<br><span style="color:var(--muted);font-size:12.5px">c/o ${esc(g.name)}</span>` : ''}</td>
-          <td>${esc(CARD[t.program].label)}</td></tr>
-      <tr><td>Days enrolled</td><td>${esc(days)}</td></tr>
-      <tr><td>Rate</td><td>${money(t.rate||0)} ${t.rateBasis === 'weekly' ? 'per week' : 'per day'}</td></tr>
-      <tr><td>Weekly tuition</td><td>${money(c.weekly)}</td></tr>
-      ${c.discount ? `<tr><td>Discount</td><td>−${money(c.discount)}</td></tr>` : ''}
-      ${c.rcoe ? `<tr><td>Paid by RCOE</td><td>−${money(c.rcoe)}</td></tr>` : ''}
-      <tr class="tot"><td>Due from family each week</td><td>${money(c.parent)}</td></tr>
-    </table>
-    <div class="foot">Roughly ${money0(c.monthly)} a month. Tuition is based on enrollment, not attendance — your child's space is reserved.</div>
-  </div>
-  <button class="btn btn-primary btn-sm" id="btnPrint" style="width:100%;margin-top:12px">Print or save as PDF</button>`;
-}
-
-/* ---------- persistence + toast ---------- */
-function persist(){ clearTimeout(saveTimer); saveTimer = setTimeout(() => store.save(students), 250); }
-function toast(msg, undo){
-  const t = $('toast');
-  t.innerHTML = `<span>${esc(msg)}</span>` + (undo ? `<button id="undoBtn">Undo</button>` : '');
-  t.classList.add('show');
-  clearTimeout(undoTimer);
-  undoTimer = setTimeout(() => t.classList.remove('show'), undo ? 7000 : 2200);
-  if(undo) $('undoBtn').onclick = () => {
-    students.push(undoBuf); undoBuf = null;
-    persist(); render(); t.classList.remove('show'); toast('Brought back');
-  };
-}
-
-/* ================= EVENTS ================= */
-$('roster').addEventListener('click', e => {
-  const b = e.target.closest('button[data-day]'); if(!b) return;
-  const t = currentTerm(students.find(x => x.id === b.dataset.id));
-  t.days[b.dataset.day] = !t.days[b.dataset.day];
-  persist(); render();
-});
-$('tabs').addEventListener('click', e => {
-  const b = e.target.closest('.tab'); if(!b) return;
-  tab = b.dataset.tab; render();
-});
-['q','fRoom','fSched','fSort','fFlag'].forEach(id => $(id).addEventListener('input', renderRoster));
-
-$('drTabs').addEventListener('click', e => {
-  const b = e.target.closest('button[data-drtab]'); if(!b) return;
-  drTab = b.dataset.drtab; paintDrawer();
-});
-
-/* one delegated input handler for every field in the drawer */
-$('drBody').addEventListener('input', e => {
-  const t = e.target;
-  if(t.dataset.f){
-    const f = t.dataset.f;
-    const TERM_F = ['program','rate','rcoe','discountType','discountValue','start','end','section'];
-    const target = TERM_F.includes(f) ? editTerm() : draft;
-    target[f] = (f === 'rate' || f === 'rcoe' || f === 'discountValue') ? (+t.value || 0) : t.value;
-    if(f === 'program'){
-      const tm = editTerm();
-      if(tm.program === 'halfday'){ tm.rateBasis = 'weekly'; seg('segBasis','weekly'); }
-      const cr = cardRateFor(tm); if(cr != null){ tm.rate = cr; $('f_rate').value = cr; }
-    }
-    if(f === 'discountType') $('f_discountValue').disabled = t.value === 'none';
-    if(f === 'name' || f === 'dob' || f === 'program'){
-      const age = ageOf(draft);
-      $('drName').innerHTML = `<span class="avatar" style="background:${draft.name ? avatarFor(draft) : 'var(--muted)'}">${esc(initials(draft.name||'?'))}</span>
-        <span style="min-width:0"><span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(draft.name || 'Add child')}</span>
-        <span class="dr-sub">${age ? age.label + ' · ' : ''}${CARD[editTerm().program].label}</span></span>`;
-    }
-    drawCalc();
-    return;
-  }
-  const pf = t.dataset.p;
-  if(pf){
-    const wrap = t.closest('.person');
-    const arr = draft[wrap.dataset.plist];
-    const p = arr.find(x => x.id === wrap.dataset.pid);
-    p[pf] = t.type === 'checkbox' ? t.checked : t.value;
-    if(pf === 'name') wrap.querySelector('.nm').textContent = t.value || 'New contact';
-  }
-});
-$('drBody').addEventListener('click', e => {
-  const t = e.target;
-  /* day toggles */
-  const d = t.closest('button[data-fday]');
-  if(d){ const tm = editTerm(); tm.days[d.dataset.fday] = !tm.days[d.dataset.fday];
-    d.classList.toggle('on'); d.setAttribute('aria-pressed', tm.days[d.dataset.fday]); drawCalc(); return; }
-  const tp = t.closest('button[data-term]');
-  if(tp){ termId = tp.dataset.term; paintDrawer(); return; }
-  if(t.id === 'btnDelTerm'){
-    if(draft.terms.length < 2) return;
-    if(!confirm('Delete this rate period? The child stays on the list.')) return;
-    draft.terms = draft.terms.filter(x => x.id !== termId);
-    termId = currentTerm(draft).id; paintDrawer(); return;
-  }
-  /* segmented controls */
-  const sg = t.closest('#segSched button, #segBasis button');
-  if(sg){
-    const which = sg.closest('.seg').id;
-    const tm = editTerm();
-    if(which === 'segSched'){
-      tm.schedule = sg.dataset.v;
-      tm.rateBasis = sg.dataset.v === 'FT' || tm.program === 'halfday' ? 'weekly' : 'daily';
-      const cr = cardRateFor(tm); if(cr != null) tm.rate = cr;
-      if(sg.dataset.v === 'FT') DAYS.forEach(([k]) => tm.days[k] = true);
-      paintDrawer();
-    } else { tm.rateBasis = sg.dataset.v; seg('segBasis', sg.dataset.v); drawCalc(); }
-    return;
-  }
-  /* people */
-  const add = t.closest('button[data-addperson]');
-  if(add){
-    const k = add.dataset.addperson;
-    draft[k].push({ id: uid('p'), name:'', rel:'', phone:'', email:'', note:'', ok:true, idCheck:false, primary:false, _edit:true });
-    paintDrawer(); return;
-  }
-  const per = t.closest('.person');
-  if(per && t.closest('button[data-pedit]')){
-    const arr = draft[per.dataset.plist], p = arr.find(x => x.id === per.dataset.pid);
-    p._edit = !p._edit; paintDrawer(); return;
-  }
-  if(per && t.closest('button[data-pdel]')){
-    const arr = draft[per.dataset.plist], p = arr.find(x => x.id === per.dataset.pid);
-    if(p.name && !confirm(`Remove ${p.name}?`)) return;
-    draft[per.dataset.plist] = arr.filter(x => x.id !== per.dataset.pid);
-    paintDrawer(); return;
-  }
-  /* notes */
-  if(t.id === 'nAdd'){
-    const text = $('nText').value.trim();
-    if(!text){ $('nText').focus(); return; }
-    draft.noteList.push({ id: uid('n'), date: $('nDate').value || today(), cat: $('nCat').value, text, pin:false });
-    paintDrawer(); return;
-  }
-  const nf = t.closest('button[data-nf]');
-  if(nf){ noteFilter = nf.dataset.nf; paintDrawer(); return; }
-  const note = t.closest('.note');
-  if(note && t.closest('button[data-npin]')){
-    const n = draft.noteList.find(x => x.id === note.dataset.nid); n.pin = !n.pin; paintDrawer(); return;
-  }
-  if(note && t.closest('button[data-ndel]')){
-    if(!confirm('Delete this note?')) return;
-    draft.noteList = draft.noteList.filter(x => x.id !== note.dataset.nid); paintDrawer(); return;
-  }
-  /* rate change */
-  if(t.id === 'btnRateChange'){
-    const cur = editTerm();
-    if(cur.start && cur.start >= today()){ toast('This period starts today or later — change its rate directly'); return; }
-    const next = JSON.parse(JSON.stringify(cur));
-    next.id = uid('t'); next.start = today(); next.end = cur.end; next.dateNote = '';
-    cur.end = today();
-    draft.terms.push(next);
-    termId = next.id; drTab = 'details'; paintDrawer();
-    toast('New rate period started today — set the new rate');
-    return;
-  }
-  if(t.id === 'btnPrint'){
-    document.body.classList.add('printing');
-    window.print();
-    setTimeout(() => document.body.classList.remove('printing'), 500);
-  }
-});
-
-$('btnAdd').onclick = () => openDrawer(null);
-$('drCancel').onclick = closeDrawer;
-$('drClose').onclick = closeDrawer;
-$('scrim').onclick = closeDrawer;
-document.addEventListener('keydown', e => { if(e.key === 'Escape' && $('drawer').classList.contains('open')) closeDrawer(); });
-
-$('drSave').onclick = () => {
-  if(!draft.name.trim()){ drTab = 'details'; paintDrawer(); $('f_name').focus(); toast('Add a name before saving'); return; }
-  (draft.guardians||[]).concat(draft.emergency||[], draft.pickup||[]).forEach(p => delete p._edit);
-  draft.terms.sort((a,b) => (a.start||'').localeCompare(b.start||''));
-  const i = students.findIndex(s => s.id === draft.id);
-  if(i >= 0) students[i] = draft; else students.push(draft);
-  persist(); render(); const nm = draft.name; closeDrawer(); toast(i >= 0 ? 'Changes saved' : nm + ' added');
-};
-$('drDelete').onclick = () => {
-  if(!editing) return;
-  const s = students.find(x => x.id === editing);
-  if(!confirm(`Remove ${s.name} from the list?`)) return;
-  undoBuf = s;
-  students = students.filter(x => x.id !== editing);
-  persist(); render(); closeDrawer(); toast(s.name + ' removed', true);
+/* =====================================================================
+   2. DEMO DATA — only used when USE_API is false and SHOW_DEMO_DATA is
+   true. Built from the Dec 10 Master Schedule export. Dates are set
+   relative to today so the demo always looks current.
+   ===================================================================== */
+const D=daysFromToday;
+const hrs=(o={})=>Object.fromEntries(DEPARTMENTS.map(d=>[d.key,o[d.key]||0]));
+const DEMO={
+ workOrders:[
+  {wo:123155,received:D(-35),due:D(-27),client:'Santa Rosa Tree Plaques',city:'Menifee',project:'Tree Plaques',description:'(1) Memorial plaque',rep:'AH',route:'Install',stage:'In production',sales:395,cost:140,installPrice:65,units:1,hours:hrs({print:.5,application:.25,cnc:.5})},
+  {wo:121497,received:D(-40),due:D(-26),client:'MBK Rental Living',city:'Thousand Oaks',project:'The Sanctuary',description:'(18) Unit directionals',rep:'ROT',route:'Install',stage:'In production',sales:2250,cost:900,installPrice:865,units:18,hours:hrs({press:.5,print:4,application:3,cnc:2})},
+  {wo:122050,received:D(-45),due:D(-26),newDue:D(-2),dueReason:'Vinyl on backorder 3 days',client:'Itule Real Estate',city:'Simi Valley',project:'Churchill',description:'Production of large sign package',rep:'ROT',route:'Install',stage:'In production',sales:23295,cost:9800,installPrice:14470,units:2360,hours:hrs({press:4,print:42,application:30,signShop:8,paint:10,fabrication:12,cnc:14}),
+   messages:[{at:'Earlier',from:'Gerardo',to:'Sales rep (ROT)',text:'Due date moved — vinyl on backorder 3 days.'},{at:'Earlier',from:'ROT',to:'Gerardo',text:'Client is OK with the new date.'}]},
+  {wo:122720,received:D(-30),due:D(-20),client:'McCarthy Building Co.',city:'San Bernardino',project:'SB Valley College',description:'(1) Illuminated cabinet sign',rep:'DC',route:'Install',stage:'Production complete',sales:18100,cost:7200,installPrice:3935,units:1,hours:hrs({print:4,application:3,signShop:12,paint:6,fabrication:18,cnc:4}),
+   messages:[{at:'Earlier',from:'Production',to:'Everyone',text:'Cabinet is wired and tested. Ready for install.'},{at:'Earlier',from:'Install coordinator',to:'Everyone',text:'Crew scheduled for Thursday morning.'}],files:[{name:'Proof_v2.pdf',color:0}]},
+  {wo:122474,received:D(-28),due:D(-14),client:'Brookfield Residential',city:'Ontario',project:'Bloom @ Edenglen',description:'(18) Wayfinding, (36) address cut-out copy',rep:'ROT',route:'Install',stage:'In production',sales:26550,cost:11000,installPrice:9210,units:54,hours:hrs({press:2,print:22,application:18,signShop:6,paint:8,fabrication:10,cnc:16}),files:[{name:'Wayfinding_proofs.pdf',color:1}]},
+  {wo:121964,received:D(-25),due:D(-12),client:'Rancho Mission Viejo',city:'Rancho Mission Viejo',project:'RMV',description:'(16) Flag poles, (4) community IDs',rep:'ROT',route:'Install',stage:'In production',sales:57232.64,cost:24000,installPrice:6150,units:20,hours:hrs({press:2,print:10,application:6,sewing:12,signShop:4,paint:6,fabrication:14,cnc:4})},
+  {wo:122476,received:D(-30),due:D(-12),client:'Lewis Management Corp',city:'Rancho Cucamonga',project:'Montecito',description:'(256) ADA signs, (265) garage IDs, (64) illuminated',rep:'ROT',route:'Install',stage:'In production',sales:70175,cost:29000,installPrice:27535,units:1867,hours:hrs({press:6,print:48,application:40,signShop:10,paint:6,fabrication:8,cnc:30})},
+  {wo:110598,received:D(-40),due:D(-11),client:'Raintree Partners',city:'San Diego',project:'Axiom La Jolla',description:'Production of very large sign package',rep:'ROT',route:'Install',stage:'Production complete',sales:78615,cost:31000,installPrice:6072,units:465,hours:hrs({press:4,print:36,application:30,signShop:10,paint:12,fabrication:16,cnc:18}),files:[{name:'Axiom_package_v3.pdf',color:2}]},
+  {wo:123982,received:D(-14),due:D(-6),client:'Robertsons',city:'Corona',project:'Christmas card',description:'(2,300) Christmas cards',rep:'SM',route:'Customer pickup',stage:'Production complete',sales:1165,cost:420,installPrice:0,units:2300,hours:hrs({press:6,print:4})},
+  {wo:120930,received:D(-20),due:D(-5),client:'Western National',city:'Rancho Mission Viejo',project:'Esencia',description:'(5) Dory banners',rep:'ROT',route:'Install',stage:'In production',rush:true,rushApprovedBy:'Production manager',sales:450,cost:180,installPrice:530,units:5,hours:hrs({print:3,application:1,sewing:2})},
+  {wo:110098,received:D(-35),due:D(-4),client:'Lewis Management',city:'Upland',project:'The Haven',description:'Production of large sign package',rep:'ROT',route:'Install',stage:'In production',sales:30128,cost:12500,installPrice:12536,units:55,hours:hrs({press:3,print:30,application:24,signShop:8,paint:10,fabrication:14,cnc:12})},
+  {wo:122711,received:D(-20),due:D(-3),client:'Western National',city:'Hemet',project:'Palm Court',description:'(200) Unit IDs',rep:'ROT',route:'Install',stage:'In production',sales:11000,cost:4400,installPrice:5365,units:200,hours:hrs({print:10,application:12,cnc:10})},
+  {wo:114255,received:D(-30),due:D(-2),client:'Raintree Partners',city:'Alhambra',project:'Woodside Terrace',description:'Production of large sign package',rep:'ROT',route:'Install',stage:'In production',sales:27628.57,cost:11200,installPrice:11280.83,units:239,hours:hrs({press:2,print:26,application:20,signShop:6,paint:8,fabrication:10,cnc:12})},
+  {wo:121028,received:D(-14),due:D(-1),client:'Western National',city:'Anaheim',project:'Warehouse',description:'(6) Dory banners',rep:'ROT',route:'Install',stage:'In production',sales:3090,cost:1200,installPrice:1555,units:6,hours:hrs({print:4,application:2,sewing:15})},
+  {wo:122389,received:D(-14),due:D(-1),client:'Trumark Homes',city:'Irvine',project:'Andara at Luna Park',description:'(18) Building address signs',rep:'AH',route:'Install',stage:'In production',sales:4050,cost:1600,installPrice:2495,units:18,hours:hrs({print:6,application:5,paint:2,cnc:6})},
+  {wo:119362,received:D(-6),due:D(0),client:'Essex Property Trust',city:'Marina Del Rey',project:'Aqua at Marina Del Rey',description:'(1) Fitness center, (3) fitness rules signs',rep:'ROT',route:'Shipping',stage:'In production',sales:660,cost:240,installPrice:65,units:4,hours:hrs({print:2,application:1.5})},
+  {wo:123456,received:D(-6),due:D(0),client:'AGC Apprenticeship',city:'Riverside',project:'AGC Riverside',description:'(1) New building sign',rep:'DC',route:'Install',stage:'In production',rush:true,rushApprovedBy:'Production manager',sales:3150,cost:1300,installPrice:750,units:1,hours:hrs({print:3,application:2,signShop:4,paint:3,fabrication:6,cnc:2})},
+  {wo:121089,received:D(-8),due:D(1),client:'First Industrial Realty Trust',city:'Riverside',project:'909–972 Columbia',description:'(1) Lighted monument sign',rep:'RC',route:'Install',stage:'In production',sales:20310,cost:8400,installPrice:7650,units:1,hours:hrs({press:1,print:6,application:4,signShop:10,paint:8,fabrication:20,cnc:8}),files:[{name:'Monument_elevation.pdf',color:3}]},
+  {wo:124273,received:D(-10),due:D(1),client:'Itule Real Estate',city:'Simi Valley',project:'Churchill',description:'Small sign package',rep:'ROT',route:'Install',stage:'Queued',sales:1745,cost:700,installPrice:692.5,units:6,hours:hrs({print:4,application:3,cnc:2})},
+  {wo:124418,received:D(-5),due:D(1),client:'Melia Homes',city:'Irvine',project:'Melia model homes',description:'(6) A-frame faces',rep:'ROT',route:'Delivery',stage:'Queued',sales:330,cost:120,installPrice:125,units:6,hours:hrs({print:2,application:1})},
+  {wo:121098,received:D(-6),due:D(2),client:'E&S Ring Management',city:'Marina Del Rey',project:'Mariners Village',description:'(30) Unit IDs, (1) hallway directionals, (9) exit signs',rep:'ROT',route:'Install',stage:'Queued',sales:3275,cost:1300,installPrice:1050,units:42,hours:hrs({print:6,application:5,cnc:4})},
+  {wo:123780,received:D(-6),due:D(2),client:'MBK Rental Living',city:'Thousand Oaks',project:'The Sanctuary',description:'(46) Fire signs',rep:'ROT',route:'Install',stage:'Queued',sales:3005,cost:1200,installPrice:1987,units:46,hours:hrs({print:6,application:4,cnc:3})},
+  {wo:123783,received:D(-6),due:D(3),client:'AMC',city:'Rancho Palos Verdes',project:'Highridge',description:'(1) Welcome sign, (1) illuminated sign',rep:'RC',route:'Install',stage:'Queued',sales:12660,cost:5100,installPrice:1615,units:1,hours:hrs({press:1,print:6,application:4,signShop:8,paint:6,fabrication:14,cnc:6})},
+  {wo:117007,received:D(-7),due:D(4),client:'City of West Hollywood',city:'West Hollywood',project:'City of West Hollywood',description:'(1) Sign repair',rep:'ROT',route:'Install',stage:'Queued',sales:12762.5,cost:5000,installPrice:2000,units:11,hours:hrs({print:4,application:2,signShop:6,paint:8,fabrication:10,cnc:2})},
+  {wo:124359,received:D(-7),due:D(4),client:'Raintree Partners',city:'San Diego',project:'Axiom La Jolla',description:'(24) Stair IDs, (24) stair level IDs, (1) pool gate vinyl',rep:'ROT',route:'Install',stage:'Queued',sales:3265,cost:1300,installPrice:1350,units:49,hours:hrs({print:6,application:5,cnc:4})},
+  {wo:124255,received:D(-7),due:D(4),client:'Fusion Corp',city:'Riverside',project:'Fusion Corp',description:'(6) Door mats',rep:'AH',route:'Shipping',stage:'Queued',billing:'NC',sales:0,cost:0,installPrice:0,units:6,hours:hrs({print:1})},
+  {wo:124249,received:D(-6),due:D(5),client:'Trumark Homes',city:'Newport Beach',project:'Covenant Point',description:'(3) Monument graphics',rep:'ROT',route:'Install',stage:'Queued',sales:1768.05,cost:700,installPrice:1500,units:3,hours:hrs({print:8,application:6})},
+  {wo:117637,received:D(-10),due:D(9),client:'Essex Property Trust',city:'Huntington Beach',project:'The Huntington',description:'Large sign package',rep:'RC',route:'Install',stage:'Queued',sales:279145.6,cost:112000,installPrice:18293.75,units:1,hours:hrs({press:10,print:90,application:70,signShop:30,paint:40,fabrication:60,cnc:50}),
+   messages:[{at:'Earlier',from:'RC',to:'Gerardo',text:'Client sent revised elevations. Proofs v3 attached.'}],files:[{name:'Huntington_proofs_v3.pdf',color:4},{name:'Site_photos.jpg',color:1}]},
+  {wo:124216,received:D(-6),due:D(18),client:'Swinerton',city:'North Hollywood',project:'NoHo Health Center',description:'(4) sets of illuminated channel letters',rep:'AH',route:'Install',stage:'Queued',sales:50627,cost:21000,installPrice:25210,units:6,hours:hrs({print:8,application:6,signShop:40,paint:16,fabrication:30,cnc:20})},
+  {wo:122842,received:D(-10),due:D(32),client:'Brookfield Residential',city:'Costa Mesa',project:'Altair Temecula',description:'(2) sets Corten panels w/ copy, (2) steel caps',rep:'ROT',route:'Install',stage:'Queued',sales:19901.4,cost:8200,installPrice:3350,units:2,hours:hrs({print:4,application:2,signShop:6,paint:10,fabrication:24,cnc:10})},
+  {wo:121012,received:D(-30),due:D(-6),client:'Casa Madrid',city:'La Habra',project:'Casa Madrid',description:'(4) Dory banners',rep:'ROT',route:'Install',stage:'Closed',closedOn:D(-3),sales:1940,cost:780,installPrice:1055,units:4,hours:hrs({print:3,application:1,sewing:2})},
+  {wo:121016,received:D(-30),due:D(-6),client:'Western National',city:'Anaheim',project:'Belinda',description:'(2) Dory banners',rep:'ROT',route:'Install',stage:'Closed',closedOn:D(-2),sales:970,cost:390,installPrice:55,units:2,hours:hrs({print:2,application:1,sewing:1})},
+  {wo:123543,received:D(-25),due:D(-21),client:'Shadow Creek',city:'Oceanside',project:'Shadow Creek',description:'Relocate signs',rep:'RC',route:'Install',stage:'Closed',closedOn:D(-5),sales:625,cost:150,installPrice:190,units:5,hours:hrs({signShop:1})},
+  {wo:121358,received:D(-40),due:D(-13),client:'MBK Rental Living',city:'Thousand Oaks',project:'The Sanctuary',description:'(218) Unit ID covers',rep:'ROT',route:'Install',stage:'Closed',closedOn:D(-8),sales:141070,cost:58000,installPrice:3950,units:218,hours:hrs({press:4,print:40,application:30,cnc:20})},
+  {wo:123524,received:D(-30),due:D(-13),client:'MBK Rental Living',city:'Thousand Oaks',project:'The Sanctuary',description:'(1) Monument',rep:'RC',route:'Install',stage:'Closed',closedOn:D(-9),sales:9021,cost:3900,installPrice:7197,units:1,hours:hrs({press:1,print:2,application:1,signShop:4,paint:6,fabrication:12,cnc:4})},
+  {wo:120280,received:D(-35),due:D(-12),client:'Warmington Residential',city:'Rialto',project:'Heaven Court',description:'Project sign w/ rider',rep:'ROT',route:'Install',stage:'Closed',closedOn:D(-10),sales:2755.97,cost:1100,installPrice:1193,units:3,hours:hrs({print:3,application:2,signShop:2,fabrication:2})}
+ ],
+ notifications:[{at:'Earlier',to:'Install coordinator',text:'WO 124418 (Melia Homes) routed to Delivery.'}]
 };
 
-/* ---------- exports ---------- */
-function download(name, text, type){
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([text], {type}));
-  a.download = name; a.click(); URL.revokeObjectURL(a.href);
-}
-const csvQ = v => `"${String(v == null ? '' : v).replace(/"/g,'""')}"`;
-$('btnCsv').onclick = () => {
-  const head = ['Name','Date of birth','Age (months)','Period','Current period','Group','Program','Schedule','Mon','Tue','Wed','Thu','Fri','Days','Rate','Rate basis','Weekly total','Card rate','Under card','Discount','RCOE','Family weekly','Approx monthly','Weeks in '+YEAR,'Projected '+YEAR,'Start','Last day','Allergies','Care notes','Guardians','Emergency contacts','Approved pickup','Notes'];
-  const ppl = a => (a||[]).map(p => `${p.name}${p.rel?' ('+p.rel+')':''}${p.phone?' '+p.phone:''}`).join(' | ');
-  const rows = [];
-  students.forEach(s => {
-    const age = ageOf(s), cur = currentTerm(s), terms = s.terms||[];
-    terms.forEach((t,i) => { const c = calc(t); rows.push([
-      s.name, s.dob, age ? age.months : '', `${i+1} of ${terms.length}`, t.id === cur.id ? 'yes' : '',
-      (GROUPS.find(g => g[0] === t.section)||[,t.section])[1], c.card.label, t.schedule,
-      ...DAYS.map(([k]) => t.days[k] ? 'X' : ''), c.dayCount, t.rate, t.rateBasis,
-      c.weekly.toFixed(2), c.cardWeekly.toFixed(2), c.belowCard.toFixed(2), c.discount.toFixed(2), c.rcoe.toFixed(2),
-      c.parent.toFixed(2), c.monthly.toFixed(2), c.weeks, c.annual.toFixed(2), t.start, t.end,
-      s.allergies, s.care, ppl(s.guardians), ppl(s.emergency), ppl((s.pickup||[]).filter(p => p.ok !== false)),
-      (s.noteList||[]).map(n => `[${n.cat} ${n.date}] ${n.text}`).join(' | ')
-    ].map(csvQ).join(',')); });
-  });
-  download(`master-list-${today()}.csv`, head.map(csvQ).join(',')+'\n'+rows.join('\n'), 'text/csv');
-  toast('CSV downloaded');
-};
-$('btnSheet').onclick = () => {
-  const en = enrolledList().slice().sort((a,b) => a.name.localeCompare(b.name));
-  const rows = en.map(s => {
-    const ok = (s.guardians||[]).map(p => `${p.name} (${p.rel||'guardian'})${p.phone?' '+p.phone:''}`)
-      .concat((s.pickup||[]).filter(p => p.ok !== false).map(p => `${p.name} (${p.rel||'approved'})${p.phone?' '+p.phone:''}${p.idCheck?' [ID]':''}`));
-    const em = (s.emergency||[]).map(p => `${p.name} (${p.rel||'emergency'})${p.phone?' '+p.phone:''}`);
-    return `<tr><td><b>${esc(s.name)}</b><br><small>${esc(CARD[programOf(s)].short)}${s.allergies?' · ALLERGY':''}</small></td>
-      <td>${ok.length ? ok.map(esc).join('<br>') : '<i>nobody listed</i>'}</td>
-      <td>${em.length ? em.map(esc).join('<br>') : '<i>none</i>'}</td>
-      <td>${esc(s.allergies||'')}</td></tr>`;
-  }).join('');
-  const w = window.open('', '_blank');
-  if(!w){ toast('Allow pop-ups to open the pickup sheet'); return; }
-  w.document.write(`<html><head><title>Pickup & emergency sheet</title><style>
-    body{font-family:system-ui,sans-serif;margin:24px;color:#33404F}
-    h1{font-size:20px;margin:0} .sub{color:#8695A5;font-size:12px;margin:2px 0 16px}
-    table{width:100%;border-collapse:collapse;font-size:12.5px}
-    th{text-align:left;background:#F4EFE5;padding:7px;border-bottom:2px solid #33404F}
-    td{padding:7px;border-bottom:1px solid #E9E2D6;vertical-align:top}
-    small{color:#8695A5} tr{break-inside:avoid}
-  </style></head><body>
-    <h1>Pickup &amp; emergency sheet</h1>
-    <div class="sub">Schoolhouse Daycare · LIC #334846754 · ${en.length} children · ${fmtDate(today())}</div>
-    <table><thead><tr><th>Child</th><th>Approved for pickup</th><th>Emergency contacts</th><th>Allergies</th></tr></thead>
-    <tbody>${rows}</tbody></table></body></html>`);
-  w.document.close(); setTimeout(() => w.print(), 400);
-};
-$('btnBackup').onclick = () => {
-  download(`master-list-backup-${today()}.json`, JSON.stringify(students,null,1), 'application/json');
-  toast('Backup downloaded');
-};
-$('btnRestore').onclick = () => $('fileIn').click();
-$('fileIn').onchange = e => {
-  const f = e.target.files[0]; if(!f) return;
-  const r = new FileReader();
-  r.onload = () => {
-    try{
-      const data = JSON.parse(r.result);
-      if(!Array.isArray(data) || !data.length || !data[0].name) throw 0;
-      if(!confirm(`Replace the current list with ${data.length} children from this backup?`)) return;
-      students = data.map(migrate); persist(); render(); toast('Backup restored');
-    }catch(err){ toast('That file is not a Master List backup'); }
-  };
-  r.readAsText(f); e.target.value = '';
-};
-
-/* ---------- migrate older records ---------- */
-const TERM_KEYS = ['id','start','end','section','program','schedule','days','rateBasis','rate','discountType','discountValue','rcoe','dateNote'];
-function migrate(s){
-  if(typeof s.notes === 'string'){
-    s.noteList = s.notes.trim() ? [{id:uid('n'),date:today(),cat:'general',text:s.notes,pin:false}] : [];
-    delete s.notes;
-  }
-  ['guardians','emergency','pickup','noteList'].forEach(k => { if(!Array.isArray(s[k])) s[k] = []; });
-  ['dob','allergies','care'].forEach(k => { if(s[k] == null) s[k] = ''; });
-  if(s.review){ s.noteList.unshift({id:uid('n'),date:today(),cat:'billing',text:s.review,pin:true}); delete s.review; }
-  /* flat record from an older backup -> single term */
-  if(!Array.isArray(s.terms) || !s.terms.length){
-    const t = blankTerm();
-    TERM_KEYS.forEach(k => { if(k !== 'id' && s[k] != null) t[k] = s[k]; });
-    if(!t.program) t.program = s.room === 'Infant' ? 'infant' : 'preschool';
-    s.terms = [t];
-    TERM_KEYS.filter(k => k !== 'id').forEach(k => delete s[k]);
-  }
-  s.terms.forEach(t => {
-    if(!t.id) t.id = uid('t');
-    if(!t.program) t.program = 'preschool';
-    if(!t.days) t.days = {mon:false,tue:false,wed:false,thu:false,fri:false};
-    if(!t.section) t.section = 'active';
-  });
-  return s;
+/* Every work order goes through this so records always have the same shape. */
+function makeWorkOrder(o){
+ return{
+  id:o.id||('wo-'+o.wo),wo:+o.wo,received:o.received||daysFromToday(0),due:o.due,newDue:o.newDue||'',dueReason:o.dueReason||'',
+  client:o.client||'',city:o.city||'',project:o.project||'',description:o.description||'',rep:o.rep||'',
+  route:o.route||'Install',stage:o.stage||'Queued',rush:!!o.rush,rushApprovedBy:o.rushApprovedBy||'',billing:o.billing||'PB',
+  units:+o.units||0,sales:+o.sales||0,cost:+o.cost||0,installPrice:+o.installPrice||0,hours:hrs(o.hours),
+  files:(o.files||[]).map(f=>({name:f.name,url:f.url||'',color:f.color||0})),
+  messages:(o.messages||[]).map(m=>({at:m.at||stamp(),from:m.from,to:m.to||'Everyone',text:m.text,system:!!m.system})),
+  closedOn:o.closedOn||'',createdAt:o.createdAt||new Date().toISOString(),updatedAt:o.updatedAt||new Date().toISOString()
+ };
 }
 
-/* ---------- go ---------- */
-(async function init(){
-  const saved = await store.load();
-  students = ((saved && saved.length) ? saved : SEED).map(migrate);
-  if(!saved) store.save(students);
-  render();
-})();
+/* =====================================================================
+   3. DATA LAYER — the app only ever calls DataAPI.*
+   LocalStore = this browser. AwsStore = API Gateway + Lambda (+ DynamoDB,
+   SES for emails, S3 for files). Flip CONFIG.USE_API to switch.
+
+   Expected AWS routes (JSON in/out):
+     GET  /workorders               -> [workOrder]
+     POST /workorders               body workOrder -> workOrder
+     PUT  /workorders/{id}          body workOrder -> workOrder
+     GET  /settings                 -> settings
+     PUT  /settings                 body settings  -> settings
+     GET  /notifications            -> [notification]
+     POST /notifications            body {to,text,workOrderId} -> notification (Lambda emails via SES)
+     POST /workorders/{id}/files    body {name,type} -> {uploadUrl,fileUrl} (S3 presigned PUT)
+   ===================================================================== */
+const LocalStore={
+ read(){try{return JSON.parse(localStorage.getItem(CONFIG.STORAGE_KEY))}catch(e){return null}},
+ write(db){try{localStorage.setItem(CONFIG.STORAGE_KEY,JSON.stringify(db))}catch(e){}},
+ fresh(){return{workOrders:CONFIG.SHOW_DEMO_DATA?DEMO.workOrders.map(makeWorkOrder):[],settings:structuredClone(DEFAULT_SETTINGS),notifications:CONFIG.SHOW_DEMO_DATA?structuredClone(DEMO.notifications):[]}},
+ db(){let d=this.read();if(!d||!d.workOrders){d=this.fresh();this.write(d)}return d},
+ async loadAll(){return structuredClone(this.db())},
+ async saveWorkOrder(o){const d=this.db(),i=d.workOrders.findIndex(x=>x.id===o.id);i<0?d.workOrders.push(o):d.workOrders[i]=o;this.write(d);return o},
+ async createWorkOrder(o){return this.saveWorkOrder(o)},
+ async saveSettings(s){const d=this.db();d.settings=s;this.write(d);return s},
+ async sendNotification(n){const d=this.db();d.notifications.unshift(n);this.write(d);return n},
+ async uploadFile(o,file){return{name:file.name,url:file.type.startsWith('image/')?URL.createObjectURL(file):'',color:o.files.length}},
+ async reset(){localStorage.removeItem(CONFIG.STORAGE_KEY);return this.loadAll()}
+};
+const AwsStore={
+ async req(method,path,body){
+  const r=await fetch(CONFIG.API_BASE+path,{method,headers:{'Content-Type':'application/json',...(CONFIG.API_KEY?{'x-api-key':CONFIG.API_KEY}:{})},body:body?JSON.stringify(body):undefined});
+  if(!r.ok)throw new Error(`${method} ${path} failed (${r.status})`);
+  return r.status===204?null:r.json();
+ },
+ async loadAll(){const[workOrders,settings,notifications]=await Promise.all([this.req('GET','/workorders'),this.req('GET','/settings'),this.req('GET','/notifications')]);return{workOrders:(workOrders||[]).map(makeWorkOrder),settings:{...DEFAULT_SETTINGS,...settings},notifications:notifications||[]}},
+ saveWorkOrder(o){return this.req('PUT',`/workorders/${encodeURIComponent(o.id)}`,o)},
+ createWorkOrder(o){return this.req('POST','/workorders',o)},
+ saveSettings(s){return this.req('PUT','/settings',s)},
+ sendNotification(n){return this.req('POST','/notifications',n)},
+ async uploadFile(o,file){const{uploadUrl,fileUrl}=await this.req('POST',`/workorders/${encodeURIComponent(o.id)}/files`,{name:file.name,type:file.type});await fetch(uploadUrl,{method:'PUT',headers:{'Content-Type':file.type},body:file});return{name:file.name,url:fileUrl,color:o.files.length}},
+ async reset(){return this.loadAll()}
+};
+const DataAPI=CONFIG.USE_API?AwsStore:LocalStore;
+
+/* =====================================================================
+   4. STATE + HELPERS
+   ===================================================================== */
+const state={workOrders:[],settings:structuredClone(DEFAULT_SETTINGS),notifications:[]};
+const ui={view:'schedule',role:CONFIG.CURRENT_USER.role,filter:'all',rep:'',search:'',week:0,report:'wip',from:daysFromToday(-30),to:daysFromToday(0),openId:null,tab:'details'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+Math.round(n||0).toLocaleString('en-US');
+const num=n=>(Math.round((n||0)*10)/10).toLocaleString('en-US');
+const me=()=>ROLES[ui.role].name;
+const canEdit=()=>ui.role==='scheduler';
+
+const effDue=o=>o.newDue||o.due;
+const left=o=>daysUntil(effDue(o));
+const isOpen=o=>o.stage!=='Closed';
+const isDone=o=>o.stage==='Installed'||o.stage==='Closed';
+const isLate=o=>isOpen(o)&&!isDone(o)&&left(o)<0;
+const isFieldJob=o=>o.route==='Install'||o.route==='Delivery';
+const totalHours=o=>DEPARTMENTS.reduce((s,d)=>s+(+o.hours[d.key]||0),0);
+const installHours=o=>(o.installPrice||0)/(state.settings.installRate||1);
+const finishWord=o=>({Install:'Installed',Delivery:'Delivered',Shipping:'Shipped','Customer pickup':'Picked up'}[o.route]);
+const stageLabel=(o,s=o.stage)=>s==='Installed'?finishWord(o):s;
+const schedule=()=>state.workOrders.filter(isOpen).sort((a,b)=>effDue(a).localeCompare(effDue(b))||(b.rush-a.rush)||a.wo-b.wo);
+const lineOf=o=>schedule().findIndex(x=>x.id===o.id)+1;
+const byId=id=>state.workOrders.find(x=>x.id===id);
+const weekOf=o=>{const n=left(o),end=6-((TODAY.getDay()+6)%7);return n<=end?0:Math.floor((n-end-1)/7)+1};
+const repColor=r=>['#1240e0','#0e7490','#7c3aed','#b45309','#be123c','#15803d','#334155'][[...r].reduce((s,c)=>s+c.charCodeAt(0),0)%7];
+const avatar=r=>`<span class="av" style="background:${repColor(r||'?')}" title="Rep ${esc(r)}">${esc(r)}</span>`;
+
+function statusPill(o){const n=left(o);
+ if(isDone(o))return`<span class="pill ok">${esc(stageLabel(o))}</span>`;
+ if(n<0)return`<span class="pill late">${-n} day${n===-1?'':'s'} late</span>`;
+ if(n===0)return`<span class="pill warn">Due today</span>`;
+ if(n<=3)return`<span class="pill warn">${n} day${n===1?'':'s'} left</span>`;
+ return`<span class="pill">${n} days left</span>`}
+function hoursBar(o){const t=totalHours(o);if(!t)return'<span class="mut small">No hours</span>';return`<div class="hb" title="${DEPARTMENTS.filter(d=>o.hours[d.key]).map(d=>`${d.label} ${o.hours[d.key]}h`).join(', ')}">${DEPARTMENTS.map(d=>o.hours[d.key]?`<span style="width:${o.hours[d.key]/t*100}%;background:${d.color}"></span>`:'').join('')}</div>`}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3200)}
+
+/* every save goes through here: update screen first, then persist */
+async function persist(o){o.updatedAt=new Date().toISOString();try{await DataAPI.saveWorkOrder(o)}catch(e){toast('Could not save — '+e.message)}}
+async function notify(to,text,o){const n={at:stamp(),to,text,workOrderId:o?.id||''};state.notifications.unshift(n);renderBell();toast(`Alert sent to ${to}`);try{await DataAPI.sendNotification(n)}catch(e){toast('Alert not sent — '+e.message)}}
+function addMessage(o,text,to='Everyone',system=false){o.messages.push({at:stamp(),from:me(),to,text,system})}
+
+/* =====================================================================
+   5. SHELL — header, side menu, routing
+   ===================================================================== */
+const VIEWS=[
+ {key:'schedule',label:'Schedule',icon:'<path d="M4 6h16M4 12h16M4 18h10"/>'},
+ {key:'installs',label:'Installs',icon:'<path d="M3 16V8h11v8M14 11h4l3 3v2h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>'},
+ {key:'capacity',label:'Capacity',icon:'<path d="M5 20V10M12 20V4M19 20v-7"/>'},
+ {key:'reports',label:'Reports',icon:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/>'}
+];
+function renderRail(){
+ const late=schedule().filter(isLate).length,inst=state.workOrders.filter(o=>isFieldJob(o)&&o.stage==='Production complete').length;
+ const badge={schedule:late,installs:inst};
+ $('rail').innerHTML=VIEWS.filter(v=>ui.role!=='installer'||v.key==='installs').map(v=>`<a href="#${v.key}" class="${ui.view===v.key?'on':''}"><svg viewBox="0 0 24 24" aria-hidden="true">${v.icon}</svg>${v.label}${badge[v.key]?`<b title="${v.key==='schedule'?'Late jobs':'Ready to go out'}">${badge[v.key]}</b>`:''}</a>`).join('')+`<div class="foot">${CONFIG.USE_API?'Connected to live data':'Demo data · saved in this browser'}<br><button class="ghost small" id="reset" style="padding:4px 0;min-height:0;color:var(--cobt)">${CONFIG.USE_API?'Reload':'Reset demo data'}</button></div>`;
+}
+function renderBell(){
+ $('ncount').textContent=state.notifications.length;
+ $('notes').innerHTML=`<div class="h"><span>Alerts</span><span class="mut small">${CONFIG.USE_API?'Sent by email':'Simulated emails and iPad alerts'}</span></div>`+(state.notifications.map(n=>`<div class="n"><b>To ${esc(n.to)}</b> <span class="mut small">· ${esc(n.at)}</span><br>${esc(n.text)}</div>`).join('')||'<div class="n mut">Nothing yet</div>');
+}
+function render(){
+ if(ui.role==='installer')ui.view='installs';
+ renderRail();renderBell();
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+ui.view));
+ $('newBtn').hidden=!canEdit();
+ ({schedule:renderSchedule,installs:renderInstalls,capacity:renderCapacity,reports:renderReports})[ui.view]();
+}
+function route(){const h=location.hash.slice(1);ui.view=VIEWS.some(v=>v.key===h)?h:'schedule';render()}
+
+/* =====================================================================
+   6. SCHEDULE
+   ===================================================================== */
+const FILTERS=[
+ {key:'all',label:'All open',test:()=>true},
+ {key:'late',label:'Late',test:isLate},
+ {key:'rush',label:'Rush',test:o=>o.rush},
+ {key:'field',label:'Install / delivery',test:isFieldJob},
+ {key:'ready',label:'Ready to close',test:o=>o.stage==='Installed'}
+];
+const GROUPS=[
+ {label:'Late',test:isLate,cls:'late'},
+ {label:'Due this week',test:o=>!isLate(o)&&weekOf(o)===0},
+ {label:'Due next week',test:o=>!isLate(o)&&weekOf(o)===1},
+ {label:'Later',test:o=>!isLate(o)&&weekOf(o)>1}
+];
+function renderSchedule(){
+ const all=schedule(),late=all.filter(isLate),n=all.length;
+ $('today').textContent=`${TODAY.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})} · ${n} open work orders`;
+ const k=[
+  {f:'late',label:'Late',v:`${late.length} <small style="font-size:15px;font-weight:600">· ${n?Math.round(late.length/n*100):0}%</small>`,bad:late.length>0},
+  {f:'all',label:'Due in 5 days',v:all.filter(o=>!isDone(o)&&left(o)>=0&&left(o)<=5).length},
+  {f:'rush',label:'Rush',v:all.filter(o=>o.rush).length},
+  {f:'ready',label:'Ready to close',v:all.filter(o=>o.stage==='Installed').length},
+  {f:'all',label:'Open value',v:money(all.reduce((s,o)=>s+o.sales+o.installPrice,0))}
+ ];
+ $('kpis').innerHTML=k.map(x=>`<button class="kpi${x.bad?' bad':''}${ui.filter===x.f&&x.f!=='all'?' sel':''}" data-f="${x.f}"><span class="small mut">${x.label}</span><b>${x.v}</b></button>`).join('');
+ $('chips').innerHTML=FILTERS.map(f=>`<button class="${ui.filter===f.key?'on':''}" data-f="${f.key}">${f.label}</button>`).join('');
+ $('repF').innerHTML=`<option value="">All reps</option>`+state.settings.reps.map(r=>`<option${ui.rep===r?' selected':''}>${esc(r)}</option>`).join('');
+ const test=FILTERS.find(f=>f.key===ui.filter).test,s=ui.search.toLowerCase();
+ const rows=all.map(o=>({o,line:0})).map((r,i)=>(r.line=i+1,r)).filter(({o})=>test(o)&&(!ui.rep||o.rep===ui.rep)&&(!s||`${o.wo} ${o.client} ${o.project} ${o.city} ${o.description}`.toLowerCase().includes(s)));
+ const head=`<thead><tr><th>#</th><th>W/O</th><th>Client · project</th><th>Description</th><th>Rep</th><th>Due</th><th>Status</th><th>Route</th><th>Stage</th><th class="num">Hours</th></tr></thead>`;
+ const row=({o,line})=>`<tr class="row${isLate(o)?' late':''}" data-id="${esc(o.id)}" tabindex="0"><td class="ln">${line}</td><td><span class="wo">${o.wo}</span>${o.rush?' <span class="pill rush">Rush</span>':''}</td><td><b>${esc(o.client)}</b><br><span class="mut small">${esc(o.project)} · ${esc(o.city)}</span></td><td>${esc(o.description)}</td><td>${avatar(o.rep)}</td><td>${fmtDate(effDue(o))}${o.newDue?`<br><span class="mut small">was ${fmtDate(o.due)}</span>`:''}</td><td>${statusPill(o)}</td><td>${esc(o.route)}</td><td><div class="dots" title="${esc(stageLabel(o))}">${STAGES.slice(0,4).map((x,i)=>`<i class="${i<=STAGES.indexOf(o.stage)?'f':''}"></i>`).join('')}</div><span class="small mut">${esc(stageLabel(o))}</span></td><td class="num">${hoursBar(o)}<span class="small">${num(totalHours(o))} h</span></td></tr>`;
+ const body=GROUPS.map(g=>{const r=rows.filter(x=>g.test(x.o));return r.length?`<tr class="grp ${g.cls||''}"><td colspan="10">${g.label} · ${r.length}</td></tr>`+r.map(row).join(''):''}).join('');
+ $('sched').innerHTML=head+'<tbody>'+(body||`<tr><td colspan="10" class="empty">${state.workOrders.length?'No work orders match.':'No work orders yet. Click “+ New work order” to add the first one.'}</td></tr>`)+'</tbody>';
+ $('legend').innerHTML='Hours bar: '+DEPARTMENTS.map(d=>`<span><i style="background:${d.color}"></i>${d.label}</span>`).join('');
+ $('schedNote').textContent=CONFIG.USE_API?'':'Sample data based on the Dec 10 Master Schedule export. Line numbers follow due date, so everyone can call out the same job in sales meetings.';
+}
+
+/* =====================================================================
+   7. INSTALLS BOARD
+   ===================================================================== */
+function renderInstalls(){
+ const jobs=state.workOrders.filter(o=>isFieldJob(o)&&isOpen(o)&&o.stage!=='Installed').sort((a,b)=>effDue(a).localeCompare(effDue(b)));
+ const lanes=[{label:'Overdue',test:o=>left(o)<0,cls:'late'},{label:'Today',test:o=>left(o)===0},{label:'Tomorrow',test:o=>left(o)===1},{label:'This week',test:o=>left(o)>1&&left(o)<=7},{label:'Later',test:o=>left(o)>7}];
+ $('instNote').textContent=ui.role==='installer'?'Tap “Mark installed” when the job is done. Add a photo from the job.':'Every Install or Delivery order lands here on its own. Green means production is finished and it can go out.';
+ const can=ui.role!=='sales';
+ $('lanes').innerHTML=lanes.map(l=>{const a=jobs.filter(l.test);return`<div class="lane ${l.cls||''}"><h3><span>${l.label}</span><span class="mut">${a.length}</span></h3>${a.map(o=>{const ready=o.stage==='Production complete';return`<div class="card${ready?' ready':''}"><p><span class="wo">${o.wo}</span> ${o.rush?'<span class="pill rush">Rush</span> ':''}<span class="pill ${ready?'ok':'warn'}">${ready?'Ready to go':'In production'}</span></p><p><b>${esc(o.client)}</b> · ${esc(o.project)}</p><p class="small mut">${esc(o.city)} · ${esc(o.route)} · due ${fmtDate(effDue(o))} · ~${num(installHours(o))} h</p><p class="small">${esc(o.description)}</p><div class="acts"><button data-open="${esc(o.id)}">Details</button>${can?`<button class="pri" data-done="${esc(o.id)}" ${ready?'':'disabled'}>Mark ${o.route==='Delivery'?'delivered':'installed'}</button>`:''}</div></div>`}).join('')||'<p class="small mut" style="margin:4px">Nothing here</p>'}</div>`}).join('');
+}
+
+/* =====================================================================
+   8. CAPACITY
+   ===================================================================== */
+function renderCapacity(){
+ const names=['This week + late','Next week','In 2 weeks'];
+ $('weeks').innerHTML=names.map((l,i)=>`<button class="${ui.week===i?'on':''}" data-w="${i}">${l}</button>`).join('');
+ const prod=state.workOrders.filter(o=>isOpen(o)&&(o.stage==='Queued'||o.stage==='In production')&&weekOf(o)===ui.week);
+ const inst=state.workOrders.filter(o=>isOpen(o)&&o.stage!=='Installed'&&weekOf(o)===ui.week);
+ const cap=state.settings.capacity;
+ const rows=DEPARTMENTS.map(d=>({...d,booked:prod.reduce((s,o)=>s+(+o.hours[d.key]||0),0)})).concat([{key:'install',label:'Install',color:'#0b0f1a',booked:inst.reduce((s,o)=>s+installHours(o),0)}]);
+ const over=rows.filter(r=>r.booked>(cap[r.key]||0));
+ const tb=rows.slice(0,8).reduce((s,r)=>s+r.booked,0),tc=DEPARTMENTS.reduce((s,d)=>s+(cap[d.key]||0),0);
+ $('capk').innerHTML=[{l:'Production hours booked',v:`${num(tb)} <small style="font-size:15px">/ ${tc}</small>`},{l:'Departments over',v:over.length,bad:over.length>0},{l:'Jobs in this week',v:prod.length},{l:'Install hours booked',v:`${num(rows[8].booked)} <small style="font-size:15px">/ ${cap.install}</small>`,bad:rows[8].booked>cap.install}].map(x=>`<div class="kpi${x.bad?' bad':''}"><span class="small mut">${x.l}</span><b>${x.v}</b></div>`).join('');
+ $('caps').innerHTML=`<h3>Booked vs available hours</h3>`+rows.map(r=>{const c=cap[r.key]||0,isOver=r.booked>c,pct=c?Math.min(100,r.booked/c*100):100;return`<div class="cap"><b>${r.label}</b><div class="track" title="${num(r.booked)} of ${c} h"><div class="fill${isOver?' over':''}" style="width:${pct}%;background:${r.key==='install'?'var(--ink)':r.color}"></div></div><div class="v">${num(r.booked)} / ${canEdit()?`<input type="number" min="0" data-cap="${r.key}" value="${c}" aria-label="${r.label} hours available">`:c} h<br>${isOver?`<span class="pill late">${num(r.booked-c)} h over</span>`:`<span class="mut small">${num(c-r.booked)} h free</span>`}</div></div>`}).join('');
+ const big=prod.slice().sort((a,b)=>totalHours(b)-totalHours(a)).slice(0,8);
+ $('capjobs').innerHTML=`<thead><tr><th>W/O</th><th>Client</th><th>Status</th><th class="num">Hours</th></tr></thead><tbody>`+(big.map(o=>`<tr class="row" data-id="${esc(o.id)}"><td class="wo">${o.wo}</td><td>${esc(o.client)}</td><td>${statusPill(o)}</td><td class="num">${num(totalHours(o))}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">No production hours booked</td></tr>')+'</tbody>';
+ $('capNote').textContent=`Available hours are per week for 2 shifts${canEdit()?' — type to change them':''}. Install hours = install price ÷ $${state.settings.installRate}. Late jobs count toward this week.`;
+}
+
+/* =====================================================================
+   9. REPORTS
+   ===================================================================== */
+const REPORTS=[{key:'wip',label:'WIP'},{key:'late',label:'Late jobs'},{key:'close',label:'Close-outs'},{key:'cost',label:'Job cost'}];
+let csvRows=[];
+function renderReports(){
+ $('rtabs').innerHTML=REPORTS.map(r=>`<button class="${ui.report===r.key?'on':''}" data-r="${r.key}">${r.label}</button>`).join('');
+ const ranged=ui.report==='close'||ui.report==='cost';
+ $('rrange').innerHTML=ranged?`<label class="small mut">From <input type="date" id="rf" value="${ui.from}"></label><label class="small mut">To <input type="date" id="rt" value="${ui.to}"></label>`:'';
+ const inRange=o=>o.closedOn&&o.closedOn>=ui.from&&o.closedOn<=ui.to;
+ const sum=(a,f)=>a.reduce((s,o)=>s+f(o),0);
+ let head=[],body=[],k=[];
+ if(ui.report==='wip'){const o=schedule();head=['Rep','Open orders','Sales','Install','Cost'];body=state.settings.reps.map(r=>{const a=o.filter(x=>x.rep===r);return a.length?[r,a.length,money(sum(a,x=>x.sales)),money(sum(a,x=>x.installPrice)),money(sum(a,x=>x.cost))]:null}).filter(Boolean);k=[['Open orders',o.length],['Sales in WIP',money(sum(o,x=>x.sales))],['Install in WIP',money(sum(o,x=>x.installPrice))],['Cost in WIP',money(sum(o,x=>x.cost))]]}
+ if(ui.report==='late'){const a=schedule().filter(isLate);head=['W/O','Client','Project','Rep','Due','Days late','Stage'];body=a.map(o=>[o.wo,o.client,o.project,o.rep,fmtDate(effDue(o)),-left(o),stageLabel(o)]);k=[['Late jobs',a.length],['Avg days late',a.length?num(sum(a,o=>-left(o))/a.length):0],['Value at risk',money(sum(a,o=>o.sales+o.installPrice))]]}
+ if(ui.report==='close'){const a=state.workOrders.filter(inRange);head=['W/O','Client','Project','Closed','Sales','Install'];body=a.map(o=>[o.wo,o.client,o.project,fmtDate(o.closedOn),money(o.sales),money(o.installPrice)]);k=[['Closed',a.length],['Sales closed',money(sum(a,o=>o.sales))],['Install closed',money(sum(a,o=>o.installPrice))]]}
+ if(ui.report==='cost'){const a=state.workOrders.filter(inRange);head=['W/O','Client','Revenue','Cost','Margin','Margin %'];body=a.map(o=>{const r=o.sales+o.installPrice,m=r-o.cost;return[o.wo,o.client,money(r),money(o.cost),money(m),r?Math.round(m/r*100)+'%':'—']});const R=sum(a,o=>o.sales+o.installPrice),C=sum(a,o=>o.cost);k=[['Jobs',a.length],['Revenue',money(R)],['Cost',money(C)],['Margin',R?Math.round((R-C)/R*100)+'%':'—']]}
+ csvRows=[head,...body];
+ const numCol=i=>ui.report!=='late'&&i>=(ui.report==='wip'?1:2)&&!(ui.report==='close'&&i===3);
+ $('rkpis').innerHTML=k.map(([l,v])=>`<div class="kpi"><span class="small mut">${l}</span><b>${v}</b></div>`).join('');
+ $('rtable').innerHTML=`<thead><tr>${head.map((h,i)=>`<th${numCol(i)?' class="num"':''}>${h}</th>`).join('')}</tr></thead><tbody>`+(body.map(r=>`<tr>${r.map((c,i)=>`<td${numCol(i)?' class="num"':''}>${esc(c)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${head.length}" class="empty">Nothing in this range.</td></tr>`)+'</tbody>';
+}
+
+/* =====================================================================
+   10. WORK ORDER PANEL
+   ===================================================================== */
+function proofSvg(c){const k=['#1240e0','#c8102e','#08774b','#1f2937','#b45309'][c%5];return`<svg viewBox="0 0 100 70" aria-hidden="true"><rect width="100" height="70" fill="#eef2ff"/><rect x="14" y="10" width="72" height="36" rx="4" fill="${k}"/><rect x="23" y="20" width="44" height="6" rx="2" fill="#fff"/><rect x="23" y="31" width="28" height="5" rx="2" fill="#fff" opacity=".7"/><rect x="46" y="46" width="8" height="18" fill="#94a3b8"/></svg>`}
+/* the one "next step" button per stage keeps it simple */
+function nextStep(o){
+ const fin=finishWord(o);
+ return{Queued:{to:'In production',label:'Start production',who:['scheduler']},
+  'In production':{to:'Production complete',label:'Production complete',who:['scheduler']},
+  'Production complete':{to:'Installed',label:`Mark ${fin.toLowerCase()}`,who:['scheduler','coordinator','installer']},
+  Installed:{to:'Closed',label:'Close work order',who:['scheduler']}}[o.stage];
+}
+async function setStage(o,to){
+ const from=o.stage;o.stage=to;if(to==='Closed')o.closedOn=daysFromToday(0);
+ addMessage(o,`${stageLabel(o,from)} → ${stageLabel(o,to)}`,'Everyone',true);
+ render();if(ui.openId===o.id)openPanel(o.id);
+ await persist(o);
+ if(to==='Production complete'&&isFieldJob(o))notify('Install coordinator',`WO ${o.wo} (${o.client}) is ready for ${o.route.toLowerCase()}.`,o);
+ else if(to==='Installed')notify('Gerardo · Scheduler',`WO ${o.wo} ${finishWord(o).toLowerCase()} — ready to close out.`,o);
+ else if(to==='Closed')toast(`WO ${o.wo} closed — now in close-out reports`);
+}
+function field(o,key,label,type='text',extra=''){const v=o[key];return`<div><label class="l" for="f-${key}">${label}</label><input id="f-${key}" data-f="${key}" type="${type}" value="${esc(v)}" ${canEdit()?'':'disabled'} ${extra}></div>`}
+function select(o,key,label,opts){return`<div><label class="l" for="f-${key}">${label}</label><select id="f-${key}" data-f="${key}" ${canEdit()?'':'disabled'}>${opts.map(x=>`<option${x===o[key]?' selected':''}>${esc(x)}</option>`).join('')}</select></div>`}
+function openPanel(id){
+ const o=byId(id);if(!o)return;
+ if(ui.openId!==id)ui.tab='details';ui.openId=id;
+ const E=canEdit(),line=lineOf(o),step=nextStep(o),ci=STAGES.indexOf(o.stage);
+ const tabs=[['details','Details'],['hours','Hours & money'],['files',`Files · ${o.files.length}`],['messages',`Messages · ${o.messages.filter(m=>!m.system).length}`]];
+ let body='';
+ if(ui.tab==='details')body=`
+  <div class="sec"><h3>Job</h3><div class="grid">${field(o,'client','Client','text','list="clientList"')}${field(o,'project','Project')}${field(o,'city','City')}${select(o,'rep','Rep',state.settings.reps)}</div>
+   <div style="margin-top:12px"><label class="l" for="f-description">Description</label><textarea id="f-description" data-f="description" rows="2" ${E?'':'disabled'}>${esc(o.description)}</textarea></div>
+   <label class="check"><input type="checkbox" data-f="rush" ${o.rush?'checked':''} ${E?'':'disabled'}> Rush order${o.rushApprovedBy?` <span class="mut small">· approved by ${esc(o.rushApprovedBy)}</span>`:''}</label></div>
+  <div class="sec"><h3>Dates</h3><div class="grid"><div><label class="l">Received · locked</label><div class="lock">${fmtDate(o.received)}</div></div><div><label class="l">Original due · locked</label><div class="lock">${fmtDate(o.due)}</div></div>${field(o,'newDue','New due date','date')}</div>
+   ${E?`<div style="margin-top:12px"><label class="l" for="why">Reason for new date (sent to the rep)</label><input id="why" placeholder="e.g. material on backorder" value="${esc(o.dueReason)}"></div>`:(o.dueReason?`<p class="small mut">Reason: ${esc(o.dueReason)}</p>`:'')}</div>
+  <div class="sec"><h3>Routing</h3><div class="grid">${select(o,'route','Order status',ROUTES)}${select(o,'billing','Billing type',state.settings.billingTypes)}</div>
+   <p class="small mut" style="margin:8px 0 0">Install and Delivery orders show up on the install coordinator's board automatically.</p></div>
+  ${E&&o.stage!=='Queued'?`<div class="sec"><h3>Fix the stage</h3><div class="grid">${select(o,'stage','Stage',STAGES)}</div></div>`:''}`;
+ if(ui.tab==='hours'){const rev=o.sales+o.installPrice;body=`
+  <div class="sec"><h3>Department hours · ${num(totalHours(o))} h</h3><div class="hrs">${DEPARTMENTS.map(d=>`<div><label class="l" for="h-${d.key}"><i style="background:${d.color}"></i>${d.label}</label><input id="h-${d.key}" type="number" min="0" step=".25" data-h="${d.key}" value="${o.hours[d.key]}" ${E?'':'disabled'}></div>`).join('')}</div></div>
+  <div class="sec"><h3>Money</h3><div class="grid">${field(o,'units','Units','number','min="0"')}${field(o,'sales','Sales $','number','min="0" step=".01"')}${field(o,'cost','Cost $','number','min="0" step=".01"')}${field(o,'installPrice','Install $','number','min="0" step=".01"')}</div>
+   <div class="sum"><div><span class="small mut">Install hours</span><b>${num(installHours(o))} h</b></div><div><span class="small mut">Revenue</span><b>${money(rev)}</b></div><div><span class="small mut">Margin</span><b>${rev?Math.round((rev-o.cost)/rev*100):0}%</b></div></div></div>`}
+ if(ui.tab==='files')body=`<div class="sec"><h3>Proofs, designs &amp; photos</h3><div class="files">${o.files.map((f,i)=>`<div class="file"><button data-file="${i}" aria-label="View ${esc(f.name)}">${f.url&&/\.(png|jpe?g|gif|webp)$/i.test(f.name)?`<img src="${esc(f.url)}" alt="">`:proofSvg(f.color||0)}</button>${esc(f.name)}</div>`).join('')}<div class="file"><button class="up" id="upl">+ Add proof or photo</button></div></div><p class="small mut">Files stay with the work order, so old proofs are easy to find for disputes and reorders.</p></div>`;
+ if(ui.tab==='messages')body=`<div class="sec">${o.messages.slice().reverse().map(m=>`<div class="msg${m.system?' sys':''}">${m.system?'':avatar((m.from||'?').slice(0,2).toUpperCase())}<div class="bub"><b>${esc(m.from)}</b>${m.to&&m.to!=='Everyone'?` <span class="mut small">to ${esc(m.to)}</span>`:''} <span class="mut small">· ${esc(m.at)}</span><br>${esc(m.text)}</div></div>`).join('')||'<p class="mut">No messages yet.</p>'}
+  <div class="post"><textarea id="msg" rows="2" placeholder="Write a note or question…" aria-label="Message"></textarea><div class="r"><select id="to" aria-label="Send to"><option>Everyone on this job</option><option>Sales rep (${esc(o.rep)})</option><option>Install coordinator</option><option>Production</option><option>Gerardo · Scheduler</option></select><button class="pri" id="send">Send</button></div></div></div>`;
+ $('drawer').innerHTML=`<div class="dh"><div class="top"><div style="margin-inline-end:auto"><h2>W/O ${o.wo} ${o.rush?'<span class="pill rush" style="vertical-align:middle">Rush</span>':''}</h2><p class="sub">${esc(o.client)} · ${esc(o.project)}</p></div><button id="dx">Close</button></div>
+  <p style="margin:10px 0 0;display:flex;gap:6px;flex-wrap:wrap">${line?`<span class="pill">Line ${line}</span>`:''}${statusPill(o)}<span class="pill cob">${esc(o.route)}</span><span class="pill">Due ${fmtDate(effDue(o))}</span></p>
+  <div class="prog">${STAGES.map((s,i)=>`<div class="${i<=ci?'f':''} ${i===ci?'c':''}">${esc(stageLabel(o,s))}</div>`).join('')}</div>
+  ${step&&step.who.includes(ui.role)?`<div class="next"><button class="pri" id="nextBtn">${esc(step.label)}</button></div>`:''}
+  <div class="dtabs">${tabs.map(([k,l])=>`<button class="${ui.tab===k?'on':''}" data-tab="${k}">${l}</button>`).join('')}</div></div>
+  <div class="db">${body}</div><datalist id="clientList">${[...new Set(state.workOrders.map(x=>x.client))].sort().map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`;
+ $('drawer').classList.add('open');$('scrim').classList.add('open');
+}
+function closePanel(){ui.openId=null;$('drawer').classList.remove('open');$('scrim').classList.remove('open')}
+const okYear=s=>{const y=+s.slice(0,4);return y>=TODAY.getFullYear()-1&&y<=TODAY.getFullYear()+2};
+
+async function onPanelChange(e){
+ const o=byId(ui.openId);if(!o||!canEdit())return;const t=e.target,f=t.dataset.f,h=t.dataset.h;
+ if(t.id==='why'){o.dueReason=t.value.trim();await persist(o);return}
+ if(!f&&!h)return; // message box, send-to menu: nothing to save yet
+ if(h)o.hours[h]=Math.max(0,+t.value||0);
+ else if(f==='rush'){o.rush=t.checked;o.rushApprovedBy=t.checked?'Production manager':'';addMessage(o,t.checked?'Flagged as rush':'Rush flag removed','Everyone',true)}
+ else if(f==='newDue'){
+  if(t.value&&!okYear(t.value)){toast('Check the year on that date');t.value=o.newDue;return}
+  o.newDue=t.value;o.dueReason=$('why')?.value.trim()||o.dueReason;
+  addMessage(o,`Due date moved to ${fmtDate(effDue(o))}${o.dueReason?' — '+o.dueReason:''}`,'Everyone',true);
+  notify(`Sales rep (${o.rep})`,`WO ${o.wo} now due ${fmtDate(effDue(o))}${o.dueReason?' — '+o.dueReason:''}.`,o)}
+ else if(f==='route'){o.route=t.value;addMessage(o,`Order status set to ${t.value}`,'Everyone',true);if(isFieldJob(o))notify('Install coordinator',`WO ${o.wo} (${o.client}) routed to ${t.value}.`,o)}
+ else if(f==='stage'){o.stage=t.value;if(t.value!=='Closed')o.closedOn='';else o.closedOn=daysFromToday(0);addMessage(o,`Stage corrected to ${stageLabel(o)}`,'Everyone',true)}
+ else if(f)o[f]=['units','sales','cost','installPrice'].includes(f)?Math.max(0,+t.value||0):t.value;
+ render();openPanel(o.id);await persist(o);
+}
+async function onPanelClick(e){
+ const o=byId(ui.openId);if(!o)return;const t=e.target;
+ if(t.id==='dx')return closePanel();
+ const tab=t.closest('[data-tab]');if(tab){ui.tab=tab.dataset.tab;return openPanel(o.id)}
+ if(t.id==='nextBtn')return setStage(o,nextStep(o).to);
+ if(t.id==='upl')return $('fileIn').click();
+ const fb=t.closest('[data-file]');if(fb){const f=o.files[+fb.dataset.file];$('lightbox').innerHTML=`<div class="mbox">${f.url&&/\.(png|jpe?g|gif|webp)$/i.test(f.name)?`<img src="${esc(f.url)}" alt="">`:proofSvg(f.color||0)}<p><b>${esc(f.name)}</b></p>${f.url&&CONFIG.USE_API?`<p><a href="${esc(f.url)}" target="_blank" rel="noopener">Open file</a></p>`:''}<button id="lbx">Close</button></div>`;$('lightbox').classList.add('open');return}
+ if(t.id==='send'){const text=$('msg').value.trim();if(!text)return;const to=$('to').value;addMessage(o,text,to);openPanel(o.id);await persist(o);notify(to.replace(' on this job',''),`WO ${o.wo}: ${text}`,o)}
+}
+async function onFiles(e){
+ const o=byId(ui.openId);if(!o)return;const list=[...e.target.files];e.target.value='';
+ for(const file of list){try{o.files.push(await DataAPI.uploadFile(o,file))}catch(err){toast('Upload failed — '+err.message)}}
+ addMessage(o,`Attached ${list.length} file${list.length>1?'s':''}`,'Everyone',true);openPanel(o.id);await persist(o);
+ toast(CONFIG.USE_API?'File uploaded':'File attached (demo keeps the picture until you reload)');
+}
+
+/* =====================================================================
+   11. NEW WORK ORDER
+   ===================================================================== */
+function openNew(){
+ const S=state.settings,nextWo=Math.max(124000,...state.workOrders.map(o=>o.wo))+1;
+ $('mbox').innerHTML=`<form id="nf" novalidate><div class="dh" style="padding-bottom:14px"><div class="top"><div style="margin-inline-end:auto"><h2>New work order</h2><p class="sub">Received ${fmtDate(daysFromToday(0))} · set automatically</p></div><button type="button" id="mx">Cancel</button></div></div><div class="db">
+ <div class="sec"><h3>Job</h3><div class="grid"><div><label class="l" for="n-wo">W/O #</label><input id="n-wo" name="wo" value="${nextWo}" inputmode="numeric"></div><div><label class="l" for="n-client">Client</label><input id="n-client" name="client" list="nClients" placeholder="Start typing…"></div><div><label class="l" for="n-project">Project</label><input id="n-project" name="project"></div><div><label class="l" for="n-city">City</label><input id="n-city" name="city"></div></div>
+  <div style="margin-top:12px"><label class="l" for="n-desc">Description</label><textarea id="n-desc" name="description" rows="2" placeholder="(6) Dory banners, (6) poles"></textarea></div></div>
+ <div class="sec"><h3>Timing</h3><div class="grid"><div><label class="l" for="n-job">Job type · lead-time sheet</label><select id="n-job" name="job">${S.leadTimes.map((j,i)=>`<option value="${i}"${i===1?' selected':''}>${esc(j.label)} · ${j.days} days</option>`).join('')}</select></div><div><label class="l" for="n-due">Due date</label><input id="n-due" name="due" type="date" value="${daysFromToday(S.leadTimes[1].days)}"><div class="sug" id="sug"></div></div><div><label class="l" for="n-rep">Rep</label><select id="n-rep" name="rep">${S.reps.map(r=>`<option>${esc(r)}</option>`).join('')}</select></div></div>
+  <label class="check"><input type="checkbox" id="n-rush" name="rush"> Rush — sooner than the lead-time sheet</label><div id="rushBox" hidden style="margin-top:10px;max-width:320px"><label class="l" for="n-rushBy">Approved by (production manager)</label><input id="n-rushBy" name="rushApprovedBy"></div></div>
+ <div class="sec"><h3>Routing</h3><div class="grid"><div><label class="l" for="n-route">Order status</label><select id="n-route" name="route">${ROUTES.map(r=>`<option>${r}</option>`).join('')}</select></div><div><label class="l" for="n-bill">Billing type</label><select id="n-bill" name="billing">${S.billingTypes.map(b=>`<option>${esc(b)}</option>`).join('')}</select></div></div></div>
+ <div class="sec"><h3>Department hours</h3><div class="hrs">${DEPARTMENTS.map(d=>`<div><label class="l" for="nh-${d.key}"><i style="background:${d.color}"></i>${d.label}</label><input id="nh-${d.key}" type="number" min="0" step=".25" name="h_${d.key}" value="0"></div>`).join('')}</div></div>
+ <div class="sec"><h3>Money</h3><div class="grid"><div><label class="l" for="n-units">Units</label><input id="n-units" name="units" type="number" min="0" value="1"></div><div><label class="l" for="n-sales">Sales $</label><input id="n-sales" name="sales" type="number" min="0" step=".01" value="0"></div><div><label class="l" for="n-cost">Cost $</label><input id="n-cost" name="cost" type="number" min="0" step=".01" value="0"></div><div><label class="l" for="n-install">Install $</label><input id="n-install" name="installPrice" type="number" min="0" step=".01" value="0"></div></div></div>
+ <p class="err" id="nerr"></p><div class="next" style="margin-top:12px"><button class="pri" type="submit">Add to schedule</button></div></div>
+ <datalist id="nClients">${[...new Set(state.workOrders.map(x=>x.client))].sort().map(c=>`<option value="${esc(c)}">`).join('')}</datalist></form>`;
+ $('modal').classList.add('open');suggest();$('n-client').focus();
+}
+function suggest(){const d=state.settings.leadTimes[+$('n-job').value].days;$('sug').innerHTML=`Lead time says ${fmtDate(daysFromToday(d))} <button type="button" id="useSug">Use it</button>`}
+async function onNewSubmit(e){
+ e.preventDefault();const F=new FormData(e.target),g=k=>String(F.get(k)||'').trim(),err=$('nerr');
+ const wo=+g('wo'),due=g('due'),lead=state.settings.leadTimes[+g('job')].days,rush=!!F.get('rush');
+ if(!wo)return err.textContent='Enter a work order number.';
+ if(state.workOrders.some(o=>o.wo===wo))return err.textContent=`W/O ${wo} is already in the system.`;
+ if(!g('client'))return err.textContent='Pick or type a client.';
+ if(!g('description'))return err.textContent='Add a description.';
+ if(!due||!okYear(due))return err.textContent='Check the due date — the year looks wrong.';
+ if(daysUntil(due)<lead&&!rush)return err.textContent=`That's sooner than the ${lead}-day lead time. Tick Rush and add who approved it.`;
+ if(rush&&!g('rushApprovedBy'))return err.textContent='Rush orders need the production manager’s name.';
+ const hours={};DEPARTMENTS.forEach(d=>hours[d.key]=Math.max(0,+F.get('h_'+d.key)||0));
+ const o=makeWorkOrder({wo,due,client:g('client'),city:g('city'),project:g('project'),description:g('description'),rep:g('rep'),route:g('route'),billing:g('billing'),rush,rushApprovedBy:rush?g('rushApprovedBy'):'',units:g('units'),sales:g('sales'),cost:g('cost'),installPrice:g('installPrice'),hours,messages:[{from:me(),text:'Work order entered',system:true}]});
+ state.workOrders.push(o);$('modal').classList.remove('open');
+ ui.filter='all';ui.search='';ui.rep='';$('q').value='';
+ if(location.hash!=='#schedule')location.hash='schedule';else render();
+ openPanel(o.id);toast(`W/O ${wo} added at line ${lineOf(o)}`);
+ try{await DataAPI.createWorkOrder(o)}catch(x){toast('Could not save — '+x.message)}
+ if(isFieldJob(o))notify('Install coordinator',`New ${o.route.toLowerCase()} order WO ${wo} (${o.client}), due ${fmtDate(due)}.`,o);
+}
+
+/* =====================================================================
+   12. EVENTS + BOOT
+   ===================================================================== */
+function bind(){
+ $('mode').textContent=CONFIG.USE_API?'Live':'Demo data';$('mode').classList.toggle('live',CONFIG.USE_API);
+ if(CONFIG.SHOW_ROLE_SWITCHER){$('role').hidden=false;$('role').innerHTML=Object.entries(ROLES).map(([k,r])=>`<option value="${k}"${k===ui.role?' selected':''}>Viewing as: ${r.label}</option>`).join('')}
+ $('role').onchange=e=>{ui.role=e.target.value;if(ui.role==='installer'||ui.role==='coordinator')location.hash='installs';render();if(ui.openId)openPanel(ui.openId)};
+ window.addEventListener('hashchange',route);
+ $('bell').onclick=e=>{e.stopPropagation();$('notes').classList.toggle('open')};
+ document.addEventListener('click',e=>{if(!$('notes').contains(e.target))$('notes').classList.remove('open')});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePanel();$('modal').classList.remove('open');$('lightbox').classList.remove('open')}});
+ $('rail').addEventListener('click',async e=>{if(e.target.id!=='reset')return;const d=await DataAPI.reset();Object.assign(state,d);closePanel();render();toast(CONFIG.USE_API?'Reloaded':'Demo data reset')});
+ const pick=sel=>e=>{const b=e.target.closest(sel);return b};
+ $('kpis').addEventListener('click',e=>{const b=pick('[data-f]')(e);if(b){ui.filter=b.dataset.f;renderSchedule()}});
+ $('chips').addEventListener('click',e=>{const b=pick('[data-f]')(e);if(b){ui.filter=b.dataset.f;renderSchedule()}});
+ $('repF').onchange=e=>{ui.rep=e.target.value;renderSchedule()};
+ $('q').oninput=e=>{ui.search=e.target.value;renderSchedule()};
+ const openRow=e=>{const r=e.target.closest('tr.row');if(r)openPanel(r.dataset.id)};
+ $('sched').addEventListener('click',openRow);$('capjobs').addEventListener('click',openRow);
+ $('sched').addEventListener('keydown',e=>{if(e.key==='Enter')openRow(e)});
+ $('lanes').addEventListener('click',e=>{const a=e.target.closest('[data-open]'),d=e.target.closest('[data-done]');if(a)openPanel(a.dataset.open);if(d)setStage(byId(d.dataset.done),'Installed')});
+ $('weeks').addEventListener('click',e=>{const b=pick('[data-w]')(e);if(b){ui.week=+b.dataset.w;renderCapacity()}});
+ $('caps').addEventListener('change',async e=>{const k=e.target.dataset.cap;if(!k)return;state.settings.capacity[k]=Math.max(0,+e.target.value||0);renderCapacity();try{await DataAPI.saveSettings(state.settings)}catch(x){toast('Could not save — '+x.message)}});
+ $('rtabs').addEventListener('click',e=>{const b=pick('[data-r]')(e);if(b){ui.report=b.dataset.r;renderReports()}});
+ $('rrange').addEventListener('change',e=>{if(e.target.id==='rf')ui.from=e.target.value;if(e.target.id==='rt')ui.to=e.target.value;renderReports()});
+ $('copyCsv').onclick=()=>{const t=csvRows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');navigator.clipboard.writeText(t).then(()=>toast('Copied — paste into Excel')).catch(()=>toast('Copy was blocked here'))};
+ $('scrim').onclick=closePanel;
+ $('drawer').addEventListener('click',onPanelClick);
+ $('drawer').addEventListener('change',onPanelChange);
+ $('fileIn').onchange=onFiles;
+ $('lightbox').addEventListener('click',e=>{if(e.target.id==='lbx'||e.target===$('lightbox'))$('lightbox').classList.remove('open')});
+ $('newBtn').onclick=openNew;
+ $('modal').addEventListener('click',e=>{if(e.target.id==='mx'||e.target===$('modal'))$('modal').classList.remove('open');if(e.target.id==='useSug')$('n-due').value=daysFromToday(state.settings.leadTimes[+$('n-job').value].days)});
+ $('modal').addEventListener('change',e=>{if(e.target.id==='n-job')suggest();if(e.target.id==='n-rush')$('rushBox').hidden=!e.target.checked});
+ $('modal').addEventListener('submit',onNewSubmit);
+}
+async function boot(){
+ bind();
+ try{Object.assign(state,await DataAPI.loadAll())}
+ catch(e){document.querySelector('main').insertAdjacentHTML('afterbegin',`<div class="pill late" style="display:block;padding:12px 16px;margin-bottom:16px;border-radius:12px">Could not load work orders — ${esc(e.message)}. Check CONFIG.API_BASE.</div>`)}
+ route();
+}
+boot();
+}
 </script>
 </body>
 </html>

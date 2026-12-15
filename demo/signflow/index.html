@@ -926,7 +926,7 @@ async function loadDemo(){
   for(const c of COLS)for(const [id,v] of Object.entries(d[c]))fns.push(()=>API.set(c,id,v));
   try{await bulk(fns,'Loading demo data');toast('Demo data loaded')}catch(e){fail(e)}
   render();
-} //test
+}
 async function wipe(quiet){
   S.confirm=null;
   if(S.mode==='local'){L.data=Object.assign(L.blank(),{meta:L.data.meta||{}});L.save();if(!quiet)toast('All data cleared');return}

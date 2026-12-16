@@ -141,7 +141,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .note{font-size:13px;color:var(--mut);margin:16px 2px 0}
 </style>
 <section class="view" id="v-schedule">
- <div class="ph"><div><h1>Production schedule</h1><p id="today"></p></div></div>
+ <div class="ph"><div><h1>Production schedule</h1><p id="today"></p></div><div class="acts" id="schedActs"><button data-export="production">Excel</button><button data-print="production">Print</button><button data-import hidden>Import from Access</button></div></div>
  <div class="tiles" id="tiles"></div>
  <div class="find"><input id="q" type="search" placeholder="Search W/O, client or project" aria-label="Search" enterkeyhint="search"><select id="repF" aria-label="Rep"></select></div>
  <div id="schedOut"></div>
@@ -161,7 +161,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:700px){.lanes{grid-template-columns:1fr}.lane.empty0{display:none}}
 </style>
 <section class="view" id="v-installs">
- <div class="ph"><div><h1>Installs &amp; deliveries</h1><p id="instNote"></p></div></div>
+ <div class="ph"><div><h1>Installs &amp; deliveries</h1><p id="instNote"></p></div><div class="acts"><button data-export="installs">Excel</button><button data-print="installs">Print</button></div></div>
  <div class="lanes" id="lanes"></div>
 </section>
 
@@ -280,11 +280,44 @@ details.more .in{padding:0 16px 16px}
 @media(min-width:1100px){#toast{bottom:24px}}
 #lightbox .mbox{padding:18px;text-align:center;display:block;overflow:auto}
 #lightbox img,#lightbox svg{max-width:100%;max-height:70dvh;border-radius:12px}
+
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts button{min-height:42px}
+.clip{display:inline-flex;align-items:center;gap:3px;font-size:13px;color:var(--mut)}
+.clip svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:18px;text-align:center;color:var(--mut);background:var(--panel);margin-bottom:14px}
+.drop.over{border-color:var(--cob);background:var(--zone);color:var(--cobt)}
+.drop button{margin-top:8px}
+.ficon{width:100%;aspect-ratio:10/7;border-radius:12px;border:1px solid var(--line);display:grid;place-items:center;background:var(--zone);font:700 18px "Space Grotesk",sans-serif;color:var(--cobt)}
+.strip{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+.strip .file{flex:0 0 110px}
+.rushbox{background:var(--lateb);border-radius:12px;padding:12px 14px;margin-top:12px;color:var(--ink)}
+.rushbox b{color:var(--late)}
+.infobox{background:var(--zone);border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14.5px}
+.confirm{background:var(--warnb);border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;width:100%}
+.confirm span{flex:1;min-width:160px;font-weight:600}
+.draft{background:var(--okb);color:var(--ok);border-radius:10px;padding:8px 12px;font-size:14px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}
+.draft button{min-height:34px;padding:4px 10px;font-size:13px}
+.issues{max-height:220px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px}
+.issues div{padding:4px 0;border-bottom:1px solid var(--line)}
+#printArea{display:none}
+@media print{
+ @page{size:landscape;margin:10mm}
+ body>*:not(#printArea){display:none!important}
+ #printArea{display:block;color:#000;font:10px/1.3 Inter,Arial,sans-serif}
+ #printArea h1{font-size:16px;margin:0 0 2px}#printArea p{margin:0 0 8px;font-size:10px}
+ #printArea table{width:100%;border-collapse:collapse}
+ #printArea th,#printArea td{border:1px solid #999;padding:3px 4px;text-align:left;vertical-align:top}
+ #printArea th{background:#e8ecf8}
+ #printArea tr.late td{background:#fde8eb}
+ #printArea tr{break-inside:avoid}
+}
 </style>
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-label="Work order"></aside>
 <div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
 <div class="modal" id="lightbox"></div>
+<div id="printArea" aria-hidden="true"></div>
 <div id="toast" role="status"><span id="toastMsg"></span><button id="undoBtn">Undo</button></div>
 <input type="file" id="fileIn" hidden multiple accept="image/*,application/pdf">
 
@@ -309,24 +342,58 @@ const CONFIG={
  SHOW_ROLE_SWITCHER:true,
  API_BASE:'https://YOUR-API-ID.execute-api.us-west-2.amazonaws.com/prod',
  API_KEY:'',
- STORAGE_KEY:'signflow-v2',
+ STORAGE_KEY:'signflow-v3',
  CURRENT_USER:{name:'Gerardo',role:'scheduler'}
 };
 
 /* Settings the shop can change. Saved with the data (PUT /settings). */
 const DEFAULT_SETTINGS={
  installRate:105,                     // install hours = install price ÷ this
- capacity:{press:48,print:160,application:160,sewing:80,signShop:80,paint:80,fabrication:120,cnc:80,install:600}, // hours per week, 2 shifts
- leadTimes:[                          // CONFIRM with Gerardo: copy of the lead-time sheet
-  {label:'Banners, flags or decals',days:5},
-  {label:'Small signs or plaques',days:7},
-  {label:'Unit, ADA or room IDs',days:10},
-  {label:'Illuminated cabinet sign',days:21},
-  {label:'Sign package',days:28},
-  {label:'Monument',days:42}
+ rushFeeRate:0.30,                    // 30% rush fee when due is sooner than the lead time
+ preProMeetingOver:4000,              // orders over this need a pre-production meeting
+ cutoffHour:14,                       // orders after 2pm process the next business day
+ /* hours per week, from Gerardo 12/16. Fab: he wrote 16 for 4 people, using 160 (4 x 40) until confirmed.
+    Print, Sewing and Sign Shop not given yet. */
+ capacity:{press:40,print:160,application:40,sewing:80,signShop:80,paint:440,fabrication:160,cnc:80,install:600},
+ /* Fusion "Standard Production Lead Times" sheet (updated 8/4/23).
+    unit 'days' = full working days after the process date; 'weeks' = calendar weeks.
+    extraEach = added per additional item on the same S/O (monuments: +2 weeks each). */
+ leadTimes:[
+  {label:'ADA signs (under 100)',min:6,max:7,unit:'days'},
+  {label:'ADA signs (101–200)',min:12,max:13,unit:'days'},
+  {label:'A-frames',min:3,max:4,unit:'days'},
+  {label:'Apartment sign package (under $20k)',min:4,max:5,unit:'weeks'},
+  {label:'Apartment sign package (over $20k)',min:6,max:7,unit:'weeks'},
+  {label:'Awnings',min:2,max:3,unit:'weeks'},
+  {label:'Bootleg signs (under 200)',min:2,max:3,unit:'days'},
+  {label:'Bootleg signs (over 200)',min:5,max:6,unit:'days'},
+  {label:'Bowhead flag',min:4,max:5,unit:'days'},
+  {label:'Bronze plaques',min:8,max:10,unit:'weeks'},
+  {label:'Channel letters',min:4,max:5,unit:'weeks'},
+  {label:'China printed polyester flags',min:2,max:3,unit:'weeks'},
+  {label:'Custom brochure boxes',min:1,max:2,unit:'weeks'},
+  {label:'Door mats',min:6,max:7,unit:'weeks'},
+  {label:'DVP signs (under 100 sq ft total)',min:4,max:5,unit:'days'},
+  {label:'DVP signs (101–300 sq ft total)',min:6,max:7,unit:'days'},
+  {label:'DVP signs (301–600 sq ft total)',min:9,max:10,unit:'days'},
+  {label:'Electrical / illuminated signs',min:3,max:6,unit:'weeks'},
+  {label:'Graphics on plex',min:5,max:7,unit:'days'},
+  {label:'Heavy gauge flagpoles (dory poles)',min:3,max:4,unit:'weeks'},
+  {label:'Installation / delivery only',min:7,max:10,unit:'days'},
+  {label:'Living sign arrows',min:2,max:3,unit:'days'},
+  {label:'Model complex sign packages',min:11,max:13,unit:'days'},
+  {label:'Monument signage',min:6,max:7,unit:'weeks',extraEach:2,extraLabel:'How many monuments on this S/O?'},
+  {label:'Painted signs (under 100 sq ft)',min:5,max:7,unit:'days'},
+  {label:'Painted signs (over 100 sq ft)',min:8,max:10,unit:'days'},
+  {label:'Printed banners (under 100 sq ft)',min:3,max:4,unit:'days'},
+  {label:'Printed banners (101–300 sq ft)',min:5,max:7,unit:'days'},
+  {label:'Printed banners (301–600 sq ft)',min:8,max:10,unit:'days'},
+  {label:'Printed polyester flags',min:6,max:7,unit:'days'},
+  {label:'Screen printed shirts',min:10,max:12,unit:'days'},
+  {label:'Wind Master signs',min:4,max:7,unit:'days'}
  ],
  reps:['ROT','RC','AH','SM','DC','LH','AP'],
- billingTypes:['PB','P','NC','TM','PVB']
+ billingTypes:['PB','BID','T&M','NC Sales','NC Production','NC Install','NC Warranty']   // PB = Price Book, BID = bid job, T&M = time & material, NC = no charge
 };
 
 /* Fixed app vocabulary */
@@ -395,7 +462,7 @@ const DEMO={
   {wo:123783,received:D(-6),due:D(3),client:'AMC',city:'Rancho Palos Verdes',project:'Highridge',description:'(1) Welcome sign, (1) illuminated sign',rep:'RC',route:'Install',stage:'Queued',sales:12660,cost:5100,installPrice:1615,units:1,hours:hrs({press:1,print:6,application:4,signShop:8,paint:6,fabrication:14,cnc:6})},
   {wo:117007,received:D(-7),due:D(4),client:'City of West Hollywood',city:'West Hollywood',project:'City of West Hollywood',description:'(1) Sign repair',rep:'ROT',route:'Install',stage:'Queued',sales:12762.5,cost:5000,installPrice:2000,units:11,hours:hrs({print:4,application:2,signShop:6,paint:8,fabrication:10,cnc:2})},
   {wo:124359,received:D(-7),due:D(4),client:'Raintree Partners',city:'San Diego',project:'Axiom La Jolla',description:'(24) Stair IDs, (24) stair level IDs, (1) pool gate vinyl',rep:'ROT',route:'Install',stage:'Queued',sales:3265,cost:1300,installPrice:1350,units:49,hours:hrs({print:6,application:5,cnc:4})},
-  {wo:124255,received:D(-7),due:D(4),client:'Fusion Corp',city:'Riverside',project:'Fusion Corp',description:'(6) Door mats',rep:'AH',route:'Shipping',stage:'Queued',billing:'NC',sales:0,cost:0,installPrice:0,units:6,hours:hrs({print:1})},
+  {wo:124255,received:D(-7),due:D(4),client:'Fusion Corp',city:'Riverside',project:'Fusion Corp',description:'(6) Door mats',rep:'AH',route:'Shipping',stage:'Queued',billing:'NC Sales',sales:0,cost:0,installPrice:0,units:6,hours:hrs({print:1})},
   {wo:124249,received:D(-6),due:D(5),client:'Trumark Homes',city:'Newport Beach',project:'Covenant Point',description:'(3) Monument graphics',rep:'ROT',route:'Install',stage:'Queued',sales:1768.05,cost:700,installPrice:1500,units:3,hours:hrs({print:8,application:6})},
   {wo:117637,received:D(-10),due:D(9),client:'Essex Property Trust',city:'Huntington Beach',project:'The Huntington',description:'Large sign package',rep:'RC',route:'Install',stage:'Queued',sales:279145.6,cost:112000,installPrice:18293.75,units:1,hours:hrs({press:10,print:90,application:70,signShop:30,paint:40,fabrication:60,cnc:50}),
    messages:[{at:'Earlier',from:'RC',to:'Gerardo',text:'Client sent revised elevations. Proofs v3 attached.'}],files:[{name:'Huntington_proofs_v3.pdf',color:4},{name:'Site_photos.jpg',color:1}]},
@@ -418,7 +485,8 @@ function makeWorkOrder(o){
   client:o.client||'',city:o.city||'',project:o.project||'',description:o.description||'',rep:o.rep||'',
   route:o.route||'Install',stage:o.stage||'Queued',rush:!!o.rush,rushApprovedBy:o.rushApprovedBy||'',billing:o.billing||'PB',
   units:+o.units||0,sales:+o.sales||0,cost:+o.cost||0,installPrice:+o.installPrice||0,hours:hrs(o.hours),
-  files:(o.files||[]).map(f=>({name:f.name,url:f.url||'',color:f.color||0})),
+  product:o.product||'',monuments:+o.monuments||1,rushFeeCharged:o.rushFeeCharged??true,preProMeetingDone:!!o.preProMeetingDone,
+  files:(o.files||[]).map(f=>({name:f.name,type:f.type||'',size:f.size||0,key:f.key||'',url:f.url||'',color:f.color||0,addedBy:f.addedBy||'',addedAt:f.addedAt||''})),
   messages:(o.messages||[]).map(m=>({at:m.at||stamp(),from:m.from,to:m.to||'Everyone',text:m.text,system:!!m.system})),
   closedOn:o.closedOn||'',createdAt:o.createdAt||new Date().toISOString(),updatedAt:o.updatedAt||new Date().toISOString()
  };
@@ -438,7 +506,16 @@ function makeWorkOrder(o){
      GET  /notifications            -> [notification]
      POST /notifications            body {to,text,workOrderId} -> notification (Lambda emails via SES)
      POST /workorders/{id}/files    body {name,type} -> {uploadUrl,fileUrl} (S3 presigned PUT)
+     POST /workorders/import        body [workOrder]  -> {created}   (one-time move from Access)
    ===================================================================== */
+/* Demo-mode file storage: keeps proofs and photos in this browser (IndexedDB) so they survive a reload. */
+const FileVault={
+ db:null,
+ open(){return this.db||(this.db=new Promise((ok,no)=>{const r=indexedDB.open('signflow-files',1);r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))},
+ async put(key,blob){const d=await this.open();return new Promise((ok,no)=>{const t=d.transaction('files','readwrite');t.objectStore('files').put(blob,key);t.oncomplete=ok;t.onerror=()=>no(t.error)})},
+ async get(key){const d=await this.open();return new Promise((ok,no)=>{const r=d.transaction('files').objectStore('files').get(key);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})},
+ async clear(){try{const d=await this.open();d.transaction('files','readwrite').objectStore('files').clear()}catch(e){}}
+};
 const LocalStore={
  read(){try{return JSON.parse(localStorage.getItem(CONFIG.STORAGE_KEY))}catch(e){return null}},
  write(db){try{localStorage.setItem(CONFIG.STORAGE_KEY,JSON.stringify(db))}catch(e){}},
@@ -449,8 +526,10 @@ const LocalStore={
  async createWorkOrder(o){return this.saveWorkOrder(o)},
  async saveSettings(s){const d=this.db();d.settings=s;this.write(d);return s},
  async sendNotification(n){const d=this.db();d.notifications.unshift(n);this.write(d);return n},
- async uploadFile(o,file){return{name:file.name,url:file.type.startsWith('image/')?URL.createObjectURL(file):'',color:o.files.length}},
- async reset(){localStorage.removeItem(CONFIG.STORAGE_KEY);return this.loadAll()}
+ async uploadFile(o,file){const key=`${o.id}/${Date.now()}-${file.name}`;await FileVault.put(key,file);return{name:file.name,type:file.type,size:file.size,key,color:o.files.length}},
+ async fileUrl(f){if(f.url)return f.url;if(!f.key)return'';const b=await FileVault.get(f.key);return b?URL.createObjectURL(b):''},
+ async importWorkOrders(list){const d=this.db();d.workOrders.push(...list);this.write(d);return{created:list.length}},
+ async reset(){localStorage.removeItem(CONFIG.STORAGE_KEY);await FileVault.clear();return this.loadAll()}
 };
 const AwsStore={
  async req(method,path,body){
@@ -464,6 +543,8 @@ const AwsStore={
  saveSettings(s){return this.req('PUT','/settings',s)},
  sendNotification(n){return this.req('POST','/notifications',n)},
  async uploadFile(o,file){const{uploadUrl,fileUrl}=await this.req('POST',`/workorders/${encodeURIComponent(o.id)}/files`,{name:file.name,type:file.type});await fetch(uploadUrl,{method:'PUT',headers:{'Content-Type':file.type},body:file});return{name:file.name,url:fileUrl,color:o.files.length}},
+ async fileUrl(f){return f.url||''},
+ importWorkOrders(list){return this.req('POST','/workorders/import',list)},
  async reset(){return this.loadAll()}
 };
 const DataAPI=CONFIG.USE_API?AwsStore:LocalStore;
@@ -496,7 +577,6 @@ const byId=id=>state.workOrders.find(x=>x.id===id);
 const weekOf=o=>{const n=left(o),end=6-((TODAY.getDay()+6)%7);return n<=end?0:Math.floor((n-end-1)/7)+1};
 const repColor=r=>['#1240e0','#0e7490','#7c3aed','#b45309','#be123c','#15803d','#334155'][[...String(r)].reduce((s,c)=>s+c.charCodeAt(0),0)%7];
 const avatar=r=>`<span class="av" style="background:${repColor(r||'?')}" title="${esc(r)}">${esc(String(r).slice(0,3))}</span>`;
-const isImg=f=>f.url&&/\.(png|jpe?g|gif|webp|heic)$/i.test(f.name);
 
 function statusPill(o){const n=left(o);
  if(isDone(o))return`<span class="pill ok">${esc(stageLabel(o))}</span>`;
@@ -506,6 +586,37 @@ function statusPill(o){const n=left(o);
  return`<span class="pill">${n} days left</span>`}
 const tone=o=>isDone(o)?'ok':left(o)<0?'late':left(o)<=3?'soon':'';
 const dots=o=>`<div class="dots">${STAGES.slice(0,4).map((x,i)=>`<i class="${i<=STAGES.indexOf(o.stage)?'f':''}"></i>`).join('')}</div>`;
+
+const clipIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/></svg>';
+const needsPrePro=o=>o.sales>state.settings.preProMeetingOver&&!o.preProMeetingDone&&!isDone(o);
+
+/* ===== Lead times (Fusion sheet rules) =====
+   Process date: today, or the next business day if it's after 2pm or a weekend.
+   Working-day items: due the working day after N full production days.
+   Week items: process date + N calendar weeks. Monuments add 2 weeks each after the first. */
+const isWeekend=d=>d.getDay()===0||d.getDay()===6;
+function processDate(){const now=new Date(),d=new Date(TODAY);if(now.getHours()>=state.settings.cutoffHour||isWeekend(d)){do{d.setDate(d.getDate()+1)}while(isWeekend(d))}return d}
+function addWorkingDays(from,n){const d=new Date(from);while(n>0){d.setDate(d.getDate()+1);if(!isWeekend(d))n--}return d}
+function leadDates(item,qty=1){
+ const p=processDate(),extra=item.extraEach?(Math.max(1,qty)-1)*item.extraEach:0;
+ const at=n=>item.unit==='weeks'?(()=>{const d=new Date(p);d.setDate(d.getDate()+7*(n+extra));return d})():addWorkingDays(p,n+1);
+ return{process:isoDate(p),min:isoDate(at(item.min)),max:isoDate(at(item.max))};
+}
+const leadText=item=>`${item.min}–${item.max} ${item.unit==='weeks'?'weeks':'working days'}`;
+
+/* ===== Files: show real thumbnails (demo: from this browser; live: from S3) ===== */
+const fileKind=f=>/^image\//.test(f.type)||/\.(png|jpe?g|gif|webp|heic)$/i.test(f.name)?'img':/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)?'pdf':'file';
+const hasData=f=>!!(f.key||f.url);
+function fileThumb(f,i){
+ if(!hasData(f))return proofSvg(f.color||0);
+ if(fileKind(f)==='img')return`<img alt="" data-hydrate="${i}" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">`;
+ return`<div class="ficon">${fileKind(f)==='pdf'?'PDF':esc((f.name.split('.').pop()||'FILE').toUpperCase().slice(0,4))}</div>`;
+}
+async function hydrateThumbs(o,root){for(const img of root.querySelectorAll('[data-hydrate]')){const u=await DataAPI.fileUrl(o.files[+img.dataset.hydrate]).catch(()=>'');if(u)img.src=u}}
+
+/* ===== Excel (SheetJS, loaded only when someone exports or imports) ===== */
+let xlsxReady=null;
+function loadXLSX(){return xlsxReady||(xlsxReady=new Promise((ok,no)=>{if(window.XLSX)return ok(window.XLSX);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>{xlsxReady=null;no(new Error('Could not load the Excel tool — check the internet connection'))};document.head.appendChild(s)}))}
 
 /* toast with optional Undo */
 let undoFn=null;
@@ -540,7 +651,7 @@ function render(){
  if(!visibleViews().some(v=>v.key===ui.view))ui.view=visibleViews()[0].key;
  renderNav();renderBell();
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+ui.view));
- $('newBtn').hidden=$('fab').hidden=!canEdit();
+ $('newBtn').hidden=$('fab').hidden=!canEdit();document.querySelector('[data-import]').hidden=!canEdit();
  ({schedule:renderSchedule,installs:renderInstalls,capacity:renderCapacity,reports:renderReports})[ui.view]();
 }
 function route(){const h=location.hash.slice(1);ui.view=VIEWS.some(v=>v.key===h)?h:'schedule';render();window.scrollTo(0,0)}
@@ -569,8 +680,8 @@ function renderSchedule(){
  const test=FILTERS.find(f=>f.key===ui.filter).test,s=ui.search.toLowerCase();
  const rows=all.map((o,i)=>({o,line:i+1})).filter(({o})=>test(o)&&(!ui.rep||o.rep===ui.rep)&&(!s||`${o.wo} ${o.client} ${o.project} ${o.city} ${o.description}`.toLowerCase().includes(s)));
  if(!rows.length){$('schedOut').innerHTML=`<div class="empty">${state.workOrders.length?'No work orders match. Tap “All open” to see everything.':'No work orders yet. Tap “+ New work order” to add the first one.'}</div>`;return}
- const tr=({o,line})=>`<tr class="row${isLate(o)?' late':''}" data-id="${esc(o.id)}" tabindex="0"><td class="ln">${line}</td><td><span class="wo">${o.wo}</span>${o.rush?' <span class="pill rush">Rush</span>':''}</td><td><b>${esc(o.client)}</b><br><span class="mut small">${esc(o.project)} · ${esc(o.city)}</span></td><td>${esc(o.description)}</td><td>${avatar(o.rep)}</td><td>${fmtDate(effDue(o))}${o.newDue?`<br><span class="mut small">was ${fmtDate(o.due)}</span>`:''}</td><td>${statusPill(o)}</td><td>${esc(o.route)}</td><td>${dots(o)}<span class="small mut">${esc(stageLabel(o))}</span></td><td class="num">${num(totalHours(o))} h</td></tr>`;
- const card=({o,line})=>`<button class="jc ${tone(o)}" data-id="${esc(o.id)}"><div class="t"><span class="mut small">#${line}</span><span class="wo">${o.wo}</span>${o.rush?'<span class="pill rush">Rush</span>':''}${statusPill(o)}</div><b>${esc(o.client)}</b><p>${esc(o.description)}</p><div class="b">${avatar(o.rep)}<span>Due ${fmtDate(effDue(o))}<br>${esc(o.route)}</span><span class="st">${dots(o)}${esc(stageLabel(o))}</span></div></button>`;
+ const tr=({o,line})=>`<tr class="row${isLate(o)?' late':''}" data-id="${esc(o.id)}" tabindex="0"><td class="ln">${line}</td><td><span class="wo">${o.wo}</span>${o.rush?' <span class="pill rush">Rush</span>':''}</td><td><b>${esc(o.client)}</b><br><span class="mut small">${esc(o.project)} · ${esc(o.city)}</span></td><td>${esc(o.description)}${o.files.length?` <span class="clip">${clipIcon}${o.files.length}</span>`:''}${needsPrePro(o)?'<br><span class="pill warn">Pre-pro meeting</span>':''}</td><td>${avatar(o.rep)}</td><td>${fmtDate(effDue(o))}${o.newDue?`<br><span class="mut small">was ${fmtDate(o.due)}</span>`:''}</td><td>${statusPill(o)}</td><td>${esc(o.route)}</td><td>${dots(o)}<span class="small mut">${esc(stageLabel(o))}</span></td><td class="num">${num(totalHours(o))} h</td></tr>`;
+ const card=({o,line})=>`<button class="jc ${tone(o)}" data-id="${esc(o.id)}"><div class="t"><span class="mut small">#${line}</span><span class="wo">${o.wo}</span>${o.rush?'<span class="pill rush">Rush</span>':''}${statusPill(o)}</div><b>${esc(o.client)}</b><p>${esc(o.description)}</p>${needsPrePro(o)?'<p style="margin-top:-4px"><span class="pill warn">Pre-production meeting needed</span></p>':''}<div class="b">${avatar(o.rep)}<span>Due ${fmtDate(effDue(o))}<br>${esc(o.route)}</span>${o.files.length?`<span class="clip">${clipIcon}${o.files.length}</span>`:''}<span class="st">${dots(o)}${esc(stageLabel(o))}</span></div></button>`;
  $('schedOut').innerHTML=GROUPS.map(g=>{const r=rows.filter(x=>g.test(x.o));if(!r.length)return'';return`<h2 class="grp ${g.cls||''}">${g.label} <span>${r.length}</span></h2><div class="tbl"><table><thead><tr><th>#</th><th>W/O</th><th>Client · project</th><th>Description</th><th>Rep</th><th>Due</th><th>Status</th><th>Route</th><th>Progress</th><th class="num">Hours</th></tr></thead><tbody>${r.map(tr).join('')}</tbody></table></div><div class="cards">${r.map(card).join('')}</div>`}).join('');
  $('schedNote').textContent=CONFIG.USE_API?'':'Sample data based on the Dec 10 Master Schedule export. Line numbers follow due date so everyone can call out the same job in meetings.';
 }
@@ -654,9 +765,11 @@ function openSheet(id){
  const tabs=[['job','Job'],['hours','Hours & $'],['files',`Files${o.files.length?' · '+o.files.length:''}`],['messages',`Messages${o.messages.filter(m=>!m.system).length?' · '+o.messages.filter(m=>!m.system).length:''}`]];
  let body='';
  if(ui.tab==='job')body=`
+  <div class="sec"><h3 style="display:flex;justify-content:space-between;align-items:center">Proofs &amp; files ${ui.role==='sales'?'':'<button id="upl2" style="min-height:38px;padding:4px 12px;font-size:14px">+ Add</button>'}</h3>${o.files.length?`<div class="strip">${o.files.map((f,i)=>`<div class="file"><button data-file="${i}" aria-label="View ${esc(f.name)}">${fileThumb(f,i)}</button>${esc(f.name)}</div>`).join('')}</div>`:'<p class="small mut" style="margin:0">No proofs yet. Add comps, proofs or photos so everyone sees what was approved.</p>'}</div>
+  ${o.sales>state.settings.preProMeetingOver?`<div class="sec"><label class="check" style="margin:0"><input type="checkbox" data-f="preProMeetingDone" ${o.preProMeetingDone?'checked':''} ${dis()}> Pre-production meeting held <span class="mut small">· required over ${money(state.settings.preProMeetingOver)}</span></label></div>`:''}
   <div class="sec"><div class="grid">${field(o,'client','Client','text','list="clientList" autocomplete="off"')}${field(o,'project','Project')}${field(o,'city','City')}<div><label class="l" for="f-rep">Rep</label><select id="f-rep" data-f="rep" ${dis()}>${state.settings.reps.map(r=>`<option${r===o.rep?' selected':''}>${esc(r)}</option>`).join('')}</select></div></div>
    <div style="margin-top:12px"><label class="l" for="f-description">Description</label><textarea id="f-description" data-f="description" rows="2" ${dis()}>${esc(o.description)}</textarea></div>
-   <label class="check"><input type="checkbox" data-f="rush" ${o.rush?'checked':''} ${dis()}> Rush order${o.rushApprovedBy?` <span class="mut small">· approved by ${esc(o.rushApprovedBy)}</span>`:''}</label></div>
+   <label class="check"><input type="checkbox" data-f="rush" ${o.rush?'checked':''} ${dis()}> Rush order${o.rushApprovedBy?` <span class="mut small">· approved by ${esc(o.rushApprovedBy)}</span>`:''}</label>${o.rush?`<p class="small mut" style="margin:4px 0 0">${o.rushFeeCharged?`30% rush fee charged${o.sales?' ('+money(o.sales*state.settings.rushFeeRate)+')':''}`:'Rush fee not charged — needs a no-charge sales order'}</p>`:''}${o.product?`<p class="small mut" style="margin:8px 0 0">Job type: ${esc(o.product)}</p>`:''}</div>
   <div class="sec"><h3>Where it goes</h3>${chips('route',ROUTES,o.route)}<p class="small mut" style="margin:8px 0 0">Install and Delivery jobs show up on the install board automatically.</p></div>
   <div class="sec"><h3>Dates</h3><div class="grid"><div><label class="l">Received</label><div class="lock">${fmtDate(o.received)}</div></div><div><label class="l">Original due</label><div class="lock">${fmtDate(o.due)}</div></div>${field(o,'newDue','Push to new date','date')}</div>
    ${E?`<div style="margin-top:12px"><label class="l" for="why">Reason (sent to the rep)</label><input id="why" placeholder="e.g. material on backorder" value="${esc(o.dueReason)}"></div>`:(o.dueReason?`<p class="small mut">Reason: ${esc(o.dueReason)}</p>`:'')}</div>
@@ -665,7 +778,7 @@ function openSheet(id){
   <div class="sec"><h3>Department hours · ${num(totalHours(o))} h</h3><div class="hrs">${DEPARTMENTS.map(d=>`<div><label class="l" for="h-${d.key}"><i style="background:${d.color}"></i>${d.label}</label><input id="h-${d.key}" type="number" inputmode="decimal" min="0" step=".25" data-h="${d.key}" value="${o.hours[d.key]}" ${dis()}></div>`).join('')}</div></div>
   <div class="sec"><h3>Money</h3><div class="grid">${field(o,'units','Units','number','inputmode="numeric" min="0"')}${field(o,'sales','Sales $','number','inputmode="decimal" min="0" step=".01"')}${field(o,'cost','Cost $','number','inputmode="decimal" min="0" step=".01"')}${field(o,'installPrice','Install $','number','inputmode="decimal" min="0" step=".01"')}</div>
    <div class="sum"><div><span class="small mut">Install hours</span><b>${num(installHours(o))}</b></div><div><span class="small mut">Revenue</span><b>${money(rev)}</b></div><div><span class="small mut">Margin</span><b>${rev?Math.round((rev-o.cost)/rev*100):0}%</b></div></div></div>`}
- if(ui.tab==='files')body=`<div class="sec"><div class="files">${ui.role==='sales'?'':`<div class="file"><button class="up" id="upl">+ Add proof<br>or photo</button></div>`}${o.files.map((f,i)=>`<div class="file"><button data-file="${i}" aria-label="View ${esc(f.name)}">${isImg(f)?`<img src="${esc(f.url)}" alt="">`:proofSvg(f.color||0)}</button>${esc(f.name)}</div>`).join('')}</div><p class="small mut">Proofs stay with the job, so they're easy to find for disputes and reorders.</p></div>`;
+ if(ui.tab==='files')body=`<div class="sec">${ui.role==='sales'?'':`<div class="drop" id="drop"><b>Drop proofs, comps or photos here</b><br><span class="small">PDF or pictures · on an iPad you can take a photo</span><br><button class="pri" id="upl">Choose files</button></div>`}<div class="files">${o.files.map((f,i)=>`<div class="file"><button data-file="${i}" aria-label="View ${esc(f.name)}">${fileThumb(f,i)}</button>${esc(f.name)}${f.addedBy?`<br><span class="mut">${esc(f.addedBy)} · ${esc(f.addedAt)}</span>`:''}</div>`).join('')}</div>${o.files.length?'':'<p class="mut">No files yet.</p>'}<p class="small mut">Files stay with the work order, so proofs are easy to find for disputes and reorders.</p></div>`;
  if(ui.tab==='messages')body=`<div class="sec"><div class="post"><textarea id="msg" rows="2" placeholder="Write a note or question…" aria-label="Message"></textarea><div style="display:flex;gap:8px"><select id="to" aria-label="Send to" style="flex:1"><option>Everyone on this job</option><option>Sales rep (${esc(o.rep)})</option><option>Install coordinator</option><option>Production</option><option>Gerardo · Scheduler</option></select><button class="pri" id="send">Send</button></div></div></div>
   <div class="sec">${o.messages.slice().reverse().map(m=>`<div class="msg${m.system?' sys':''}">${m.system?'':avatar((m.from||'?').slice(0,2).toUpperCase())}<div class="bub"><b>${esc(m.from)}</b>${m.to&&m.to!=='Everyone'?` <span class="mut small">to ${esc(m.to)}</span>`:''} <span class="mut small">· ${esc(m.at)}</span><br>${esc(m.text)}</div></div>`).join('')||'<p class="mut">No messages yet.</p>'}</div>`;
  const canStep=step&&step.who.includes(ui.role)&&!(step.to==='Installed'&&o.stage!=='Production complete');
@@ -677,6 +790,7 @@ function openSheet(id){
   <div class="dfoot">${canStep?`<button class="pri big" id="nextBtn">${esc(step.label)}</button>`:''}</div>
   <datalist id="clientList">${[...new Set(state.workOrders.map(x=>x.client))].sort().map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`;
  $('drawer').classList.add('open');$('scrim').classList.add('open');document.body.style.overflow='hidden';
+ hydrateThumbs(o,$('drawer'));
 }
 function closeSheet(){ui.openId=null;$('drawer').classList.remove('open');$('scrim').classList.remove('open');document.body.style.overflow=''}
 const okYear=s=>{const y=+s.slice(0,4);return y>=TODAY.getFullYear()-1&&y<=TODAY.getFullYear()+2};
@@ -694,6 +808,7 @@ async function onSheetChange(e){
   addMessage(o,`Due date moved to ${fmtDate(effDue(o))}${o.dueReason?' — '+o.dueReason:''}`,'Everyone',true);
   notify(`Sales rep (${o.rep})`,`WO ${o.wo} now due ${fmtDate(effDue(o))}${o.dueReason?' — '+o.dueReason:''}.`,o)}
  else if(f==='route'){o.route=t.value;addMessage(o,`Sending to ${t.value}`,'Everyone',true);if(isFieldJob(o))notify('Install coordinator',`WO ${o.wo} (${o.client}) routed to ${t.value}.`,o)}
+ else if(f==='preProMeetingDone'){o.preProMeetingDone=t.checked;addMessage(o,t.checked?'Pre-production meeting held':'Pre-production meeting un-checked','Everyone',true)}
  else if(f==='stage'){o.stage=t.value;o.closedOn=t.value==='Closed'?daysFromToday(0):'';addMessage(o,`Stage corrected to ${stageLabel(o)}`,'Everyone',true)}
  else o[f]=['units','sales','cost','installPrice'].includes(f)?Math.max(0,+t.value||0):t.value;
  render();openSheet(o.id);$('db').scrollTop=scroll;await persist(o);
@@ -703,59 +818,193 @@ async function onSheetClick(e){
  if(t.closest('#dx'))return closeSheet();
  const tab=t.closest('[data-tab]');if(tab){ui.tab=tab.dataset.tab;return openSheet(o.id)}
  if(t.closest('#nextBtn'))return setStage(o,nextStep(o).to);
- if(t.closest('#upl'))return $('fileIn').click();
- const fb=t.closest('[data-file]');if(fb){const f=o.files[+fb.dataset.file];$('lightbox').innerHTML=`<div class="mbox">${isImg(f)?`<img src="${esc(f.url)}" alt="">`:proofSvg(f.color||0)}<p><b>${esc(f.name)}</b></p>${f.url&&CONFIG.USE_API?`<p><a href="${esc(f.url)}" target="_blank" rel="noopener">Open file</a></p>`:''}<button id="lbx" class="big">Close</button></div>`;$('lightbox').classList.add('open');return}
+ if(t.closest('#upl')||t.closest('#upl2'))return $('fileIn').click();
+ const fb=t.closest('[data-file]');if(fb)return showFile(o,o.files[+fb.dataset.file]);
  if(t.closest('#send')){const text=$('msg').value.trim();if(!text)return $('msg').focus();const to=$('to').value;addMessage(o,text,to);openSheet(o.id);await persist(o);notify(to.replace(' on this job',''),`WO ${o.wo}: ${text}`,o)}
 }
-async function onFiles(e){
- const o=byId(ui.openId);if(!o)return;const list=[...e.target.files];e.target.value='';if(!list.length)return;
- for(const file of list){try{o.files.push(await DataAPI.uploadFile(o,file))}catch(err){toast('Upload failed — '+err.message)}}
- addMessage(o,`Attached ${list.length} file${list.length>1?'s':''}`,'Everyone',true);openSheet(o.id);await persist(o);
- toast(CONFIG.USE_API?'File uploaded':'Attached (demo keeps photos until you reload)');
+async function showFile(o,f){
+ const k=fileKind(f),url=hasData(f)?await DataAPI.fileUrl(f).catch(()=>''):'';
+ const view=!url?proofSvg(f.color||0):k==='img'?`<img src="${esc(url)}" alt="">`:k==='pdf'?`<iframe src="${esc(url)}" title="${esc(f.name)}" style="width:min(80vw,800px);height:70dvh;border:0;border-radius:12px;background:#fff"></iframe>`:`<div class="ficon" style="max-width:300px;margin:auto">${esc(f.name.split('.').pop().toUpperCase())}</div>`;
+ $('lightbox').innerHTML=`<div class="mbox">${view}<p><b>${esc(f.name)}</b>${!url?'<br><span class="small mut">Sample proof — real files show here</span>':''}</p><div class="acts" style="justify-content:center">${url?`<a href="${esc(url)}" target="_blank" rel="noopener" download="${esc(f.name)}"><button>Open / download</button></a>`:''}<button id="lbx" class="pri">Close</button></div></div>`;
+ $('lightbox').classList.add('open');
 }
+async function addFiles(o,list){
+ list=list.filter(f=>f.size<=25e6);if(!list.length)return toast('Files must be under 25 MB');
+ for(const file of list){try{o.files.push({...await DataAPI.uploadFile(o,file),addedBy:me(),addedAt:stamp()})}catch(err){toast('Upload failed — '+err.message)}}
+ addMessage(o,`Attached ${list.map(f=>f.name).join(', ')}`,'Everyone',true);render();openSheet(o.id);await persist(o);
+ toast(`${list.length} file${list.length>1?'s':''} attached to W/O ${o.wo}`);
+}
+async function onFiles(e){const o=byId(ui.openId);const list=[...e.target.files];e.target.value='';if(o&&list.length)addFiles(o,list)}
 
 /* =====================================================================
-   11. NEW WORK ORDER — only what's needed up front; the rest is optional
+   11. NEW WORK ORDER — only what's needed up front; the rest is optional.
+   The form can't be closed by tapping outside it, and everything typed is
+   saved as a draft, so nothing is lost by accident.
    ===================================================================== */
-function openNew(){
- const S=state.settings,nextWo=Math.max(124000,...state.workOrders.map(o=>o.wo))+1;
- $('mbox').innerHTML=`<form id="nf" novalidate><div class="dh" style="padding-bottom:14px"><div class="top"><div style="margin-inline-end:auto"><h2>New work order</h2><p class="sub">Received today, ${fmtDate(daysFromToday(0))}</p></div><button type="button" id="mx">Cancel</button></div></div><div class="db">
- <div class="sec"><div class="grid"><div><label class="l" for="n-wo">W/O #</label><input id="n-wo" name="wo" value="${nextWo}" inputmode="numeric"></div><div><label class="l" for="n-client">Client</label><input id="n-client" name="client" list="nClients" autocomplete="off" placeholder="Start typing…"></div></div>
+const DRAFT_KEY=CONFIG.STORAGE_KEY+'-draft';
+const readDraft=()=>{try{return JSON.parse(localStorage.getItem(DRAFT_KEY))}catch(e){return null}};
+const saveDraft=()=>{try{const f=$('nf');if(!f)return;const d={};for(const el of f.elements)if(el.name)d[el.name]=el.type==='checkbox'?el.checked:el.type==='radio'?(el.checked?el.value:(d[el.name]??'')):el.value;d.savedAt=stamp();localStorage.setItem(DRAFT_KEY,JSON.stringify(d))}catch(e){}};
+const clearDraft=()=>{try{localStorage.removeItem(DRAFT_KEY)}catch(e){}};
+const formDirty=()=>{const f=$('nf');return!!f&&['client','description','project','city','sales'].some(n=>f.elements[n]&&String(f.elements[n].value).trim())};
+const LEAD_OTHER=-1;
+function openNew(useDraft=true){
+ const S=state.settings,nextWo=Math.max(124000,...state.workOrders.map(o=>o.wo))+1,draft=useDraft?readDraft():null;
+ $('mbox').innerHTML=`<form id="nf" novalidate autocomplete="off"><div class="dh" style="padding-bottom:14px"><div class="top"><div style="margin-inline-end:auto"><h2>New work order</h2><p class="sub" id="procNote"></p></div><button type="button" id="mx">Cancel</button></div>${draft?`<div class="draft">Picked up where you left off (${esc(draft.savedAt)}) <button type="button" id="startOver">Start over</button></div>`:''}</div><div class="db">
+ <div class="sec"><div class="grid"><div><label class="l" for="n-wo">W/O #</label><input id="n-wo" name="wo" value="${nextWo}" inputmode="numeric"></div><div><label class="l" for="n-client">Client</label><input id="n-client" name="client" list="nClients" placeholder="Start typing…"></div></div>
   <div style="margin-top:12px"><label class="l" for="n-desc">What are we making?</label><textarea id="n-desc" name="description" rows="2" placeholder="(6) Dory banners, (6) poles"></textarea></div>
   <div class="grid" style="margin-top:12px"><div><label class="l" for="n-project">Project</label><input id="n-project" name="project"></div><div><label class="l" for="n-city">City</label><input id="n-city" name="city"></div></div></div>
  <div class="sec"><h3>Where does it go?</h3>${chips('route',ROUTES,'Install','data-n')}</div>
- <div class="sec"><h3>When is it due?</h3><div class="grid"><div><label class="l" for="n-job">Job type</label><select id="n-job" name="job">${S.leadTimes.map((j,i)=>`<option value="${i}"${i===1?' selected':''}>${esc(j.label)} · ${j.days} days</option>`).join('')}</select></div><div><label class="l" for="n-due">Due date</label><input id="n-due" name="due" type="date" value="${daysFromToday(S.leadTimes[1].days)}"><div class="hint" id="hint"></div></div></div>
-  <label class="check"><input type="checkbox" id="n-rush" name="rush"> Rush — needs it sooner</label><div id="rushBox" hidden style="max-width:340px"><label class="l" for="n-rushBy">Approved by (production manager)</label><input id="n-rushBy" name="rushApprovedBy"></div>
-  <div class="grid" style="margin-top:12px"><div><label class="l" for="n-rep">Sales rep</label><select id="n-rep" name="rep">${S.reps.map(r=>`<option>${esc(r)}</option>`).join('')}</select></div></div></div>
- <details class="more"><summary>Hours &amp; pricing <span class="mut small" style="margin-inline:8px auto">optional — add now or later</span></summary><div class="in">
+ <div class="sec"><h3>When is it due?</h3>
+  <div><label class="l" for="n-job">Job type (lead-time sheet)</label><select id="n-job" name="job"><option value="">Choose the product…</option>${S.leadTimes.map((j,i)=>`<option value="${i}">${esc(j.label)} · ${leadText(j)}</option>`).join('')}<option value="${LEAD_OTHER}">Other / not on the sheet</option></select></div>
+  <div id="qtyBox" hidden style="margin-top:12px;max-width:340px"><label class="l" for="n-qty" id="qtyLabel"></label><input id="n-qty" name="qty" type="number" inputmode="numeric" min="1" value="1"></div>
+  <div class="grid" style="margin-top:12px"><div><label class="l" for="n-due">Due date</label><input id="n-due" name="due" type="date"></div><div><label class="l" for="n-rep">Sales rep</label><select id="n-rep" name="rep">${S.reps.map(r=>`<option>${esc(r)}</option>`).join('')}</select></div></div>
+  <div id="leadInfo"></div>
+  <div id="rushBox" class="rushbox" hidden><b>Rush order — sooner than the standard lead time</b><p class="small" style="margin:4px 0 10px">A ${Math.round(S.rushFeeRate*100)}% rush fee is required<span id="rushAmt"></span>, and the production manager has to sign off.</p>
+   ${chips('rushFee',['Charging the rush fee','Not charging — N.C. sales order'],'Charging the rush fee','data-n')}
+   <div style="margin-top:10px;max-width:340px"><label class="l" for="n-rushBy">Approved by (production manager)</label><input id="n-rushBy" name="rushApprovedBy"></div></div></div>
+ <details class="more" id="moreBox"><summary>Hours &amp; pricing <span class="mut small" style="margin-inline:8px auto">optional — add now or later</span></summary><div class="in">
   <div class="hrs">${DEPARTMENTS.map(d=>`<div><label class="l" for="nh-${d.key}"><i style="background:${d.color}"></i>${d.label}</label><input id="nh-${d.key}" type="number" inputmode="decimal" min="0" step=".25" name="h_${d.key}" placeholder="0"></div>`).join('')}</div>
-  <div class="grid" style="margin-top:12px"><div><label class="l" for="n-units">Units</label><input id="n-units" name="units" type="number" inputmode="numeric" min="0" placeholder="1"></div><div><label class="l" for="n-sales">Sales $</label><input id="n-sales" name="sales" type="number" inputmode="decimal" min="0" step=".01" placeholder="0"></div><div><label class="l" for="n-cost">Cost $</label><input id="n-cost" name="cost" type="number" inputmode="decimal" min="0" step=".01" placeholder="0"></div><div><label class="l" for="n-install">Install $</label><input id="n-install" name="installPrice" type="number" inputmode="decimal" min="0" step=".01" placeholder="0"></div><div><label class="l" for="n-bill">Billing type</label><select id="n-bill" name="billing">${S.billingTypes.map(b=>`<option>${esc(b)}</option>`).join('')}</select></div></div></div></details>
- </div><div class="dfoot" style="flex-direction:column"><p class="err" id="nerr" role="alert"></p><button class="pri big" type="submit">Add to schedule</button></div>
+  <div class="grid" style="margin-top:12px"><div><label class="l" for="n-units">Units</label><input id="n-units" name="units" type="number" inputmode="numeric" min="0" placeholder="1"></div><div><label class="l" for="n-sales">Sales $</label><input id="n-sales" name="sales" type="number" inputmode="decimal" min="0" step=".01" placeholder="0"></div><div><label class="l" for="n-cost">Cost $</label><input id="n-cost" name="cost" type="number" inputmode="decimal" min="0" step=".01" placeholder="0"></div><div><label class="l" for="n-install">Install $</label><input id="n-install" name="installPrice" type="number" inputmode="decimal" min="0" step=".01" placeholder="0"></div><div><label class="l" for="n-bill">Billing type</label><select id="n-bill" name="billing">${S.billingTypes.map(b=>`<option>${esc(b)}</option>`).join('')}</select></div></div>
+  <p class="small mut" id="preProNote" style="margin:10px 0 0"></p></div></details>
+ </div><div class="dfoot" style="flex-direction:column" id="nfoot"><p class="err" id="nerr" role="alert"></p><button class="pri big" type="submit">Add to schedule</button></div>
  <datalist id="nClients">${[...new Set(state.workOrders.map(x=>x.client))].sort().map(c=>`<option value="${esc(c)}">`).join('')}</datalist></form>`;
- $('modal').classList.add('open');document.body.style.overflow='hidden';setHint();
- if(matchMedia('(hover:hover)').matches)$('n-client').focus();
+ if(draft){const f=$('nf');for(const el of f.elements){if(!el.name||!(el.name in draft))continue;if(el.type==='checkbox')el.checked=!!draft[el.name];else if(el.type==='radio')el.checked=el.value===draft[el.name];else el.value=draft[el.name]}if(['h_press','sales','cost','installPrice'].some(k=>draft[k]))$('moreBox').open=true}
+ $('modal').classList.add('open');document.body.style.overflow='hidden';updateLead(false);
+ if(matchMedia('(hover:hover)').matches&&!draft)$('n-client').focus();
 }
-function setHint(){const d=state.settings.leadTimes[+$('n-job').value].days,due=$('n-due').value,n=due?daysUntil(due):0;$('hint').textContent=due?(n<d?`${n} days — sooner than the ${d}-day lead time`:`${n} days out · lead time is ${d} days`):''}
+/* job type -> standard due dates, rush check, rush fee, pre-pro meeting */
+function updateLead(setDue){
+ const f=$('nf');if(!f)return;const S=state.settings,ji=f.elements.job.value,item=ji!==''&&+ji!==LEAD_OTHER?S.leadTimes[+ji]:null;
+ const p=processDate();$('procNote').textContent=`Processes ${isoDate(p)===isoDate(TODAY)?'today':fmtDate(isoDate(p))} · orders after ${S.cutoffHour>12?S.cutoffHour-12+'pm':S.cutoffHour+'am'} process the next business day`;
+ $('qtyBox').hidden=!item?.extraEach;if(item?.extraEach)$('qtyLabel').textContent=`${item.extraLabel} (+${item.extraEach} weeks each after the first)`;
+ let rush=false;
+ if(item){const r=leadDates(item,+f.elements.qty.value||1);if(setDue||!f.elements.due.value)f.elements.due.value=r.min;
+  const due=f.elements.due.value;rush=!!due&&due<r.min;
+  $('leadInfo').innerHTML=`<div class="infobox">Standard due: <b>${fmtDate(r.min)} – ${fmtDate(r.max)}</b> (${leadText(item)}${item.extraEach&&+f.elements.qty.value>1?`, +${(+f.elements.qty.value-1)*item.extraEach} weeks`:''})</div>`}
+ else $('leadInfo').innerHTML=ji===''?'<p class="hint">Pick the job type and the due date fills in from the lead-time sheet.</p>':'';
+ $('rushBox').hidden=!rush;
+ const sales=+f.elements.sales.value||0;$('rushAmt').textContent=sales?` (${money(sales*S.rushFeeRate)} on ${money(sales)})`:'';
+ $('preProNote').textContent=sales>S.preProMeetingOver?`Over ${money(S.preProMeetingOver)} — this order needs a pre-production meeting between sales and production.`:'';
+ return{item,rush};
+}
+function askDiscard(){
+ if(!formDirty()){clearDraft();return closeNew()}
+ $('nfoot').innerHTML=`<div class="confirm"><span>Close this work order? What you typed is saved as a draft.</span><button type="button" id="keep" class="pri">Keep editing</button><button type="button" id="discard">Close</button></div>`;
+}
+function restoreFoot(){$('nfoot').innerHTML=`<p class="err" id="nerr" role="alert"></p><button class="pri big" type="submit">Add to schedule</button>`}
 function closeNew(){$('modal').classList.remove('open');document.body.style.overflow=ui.openId?'hidden':''}
 async function onNewSubmit(e){
- e.preventDefault();const F=new FormData(e.target),g=k=>String(F.get(k)||'').trim(),err=$('nerr');
- const wo=+g('wo'),due=g('due'),lead=state.settings.leadTimes[+g('job')].days,rush=!!F.get('rush');
- const fail=(m,id)=>{err.textContent=m;if(id)$(id).focus()};
+ e.preventDefault();const F=new FormData(e.target),g=k=>String(F.get(k)||'').trim(),err=$('nerr'),S=state.settings;
+ const wo=+g('wo'),due=g('due'),{item,rush}=updateLead(false);
+ const fail=(m,id)=>{err.textContent=m;if(id){$(id).focus();$(id).scrollIntoView({block:'center',behavior:'smooth'})}};
  if(!wo)return fail('Enter a work order number.','n-wo');
  if(state.workOrders.some(o=>o.wo===wo))return fail(`W/O ${wo} is already in the system.`,'n-wo');
  if(!g('client'))return fail('Pick or type a client.','n-client');
  if(!g('description'))return fail('Say what we’re making.','n-desc');
+ if(g('job')==='')return fail('Pick the job type so we know the lead time.','n-job');
  if(!due||!okYear(due))return fail('Check the due date — the year looks wrong.','n-due');
- if(daysUntil(due)<lead&&!rush)return fail(`That’s sooner than the ${lead}-day lead time. Tick Rush and add who approved it.`,'n-rush');
  if(rush&&!g('rushApprovedBy'))return fail('Rush orders need the production manager’s name.','n-rushBy');
  const hours={};DEPARTMENTS.forEach(d=>hours[d.key]=Math.max(0,+F.get('h_'+d.key)||0));
- const o=makeWorkOrder({wo,due,client:g('client'),city:g('city'),project:g('project'),description:g('description'),rep:g('rep'),route:g('route')||'Install',billing:g('billing'),rush,rushApprovedBy:rush?g('rushApprovedBy'):'',units:g('units')||1,sales:g('sales'),cost:g('cost'),installPrice:g('installPrice'),hours,messages:[{from:me(),text:'Work order entered',system:true}]});
- state.workOrders.push(o);closeNew();
+ const feeCharged=g('rushFee')!=='Not charging — N.C. sales order';
+ const msgs=[{from:me(),text:'Work order entered',system:true}];
+ if(rush)msgs.push({from:me(),text:`Rush approved by ${g('rushApprovedBy')} · ${feeCharged?'30% rush fee charged':'rush fee NOT charged — N.C. sales order needed'}`,system:true});
+ const o=makeWorkOrder({wo,due,client:g('client'),city:g('city'),project:g('project'),description:g('description'),rep:g('rep'),route:g('route')||'Install',billing:g('billing'),product:item?item.label:'Other',monuments:g('qty'),rush,rushApprovedBy:rush?g('rushApprovedBy'):'',rushFeeCharged:feeCharged,units:g('units')||1,sales:g('sales'),cost:g('cost'),installPrice:g('installPrice'),hours,messages:msgs});
+ state.workOrders.push(o);clearDraft();closeNew();
  ui.filter='all';ui.search='';ui.rep='';$('q').value='';
  if(location.hash!=='#schedule')location.hash='schedule';else render();
  toast(`W/O ${wo} added at line ${lineOf(o)}`);
  try{await DataAPI.createWorkOrder(o)}catch(x){toast('Could not save — '+x.message)}
  if(isFieldJob(o))notify('Install coordinator',`New ${o.route.toLowerCase()} order WO ${wo} (${o.client}), due ${fmtDate(due)}.`,o,true);
+ if(rush&&!feeCharged)notify(`Sales rep (${o.rep})`,`WO ${wo} is a rush without the 30% fee — please enter a no-charge sales order to cover it.`,o,true);
+}
+
+/* =====================================================================
+   11b. EXPORT TO EXCEL + PRINT (production schedule and install schedule)
+   ===================================================================== */
+function listFor(which){
+ if(which==='installs'){
+  const a=state.workOrders.filter(o=>isFieldJob(o)&&isOpen(o)&&o.stage!=='Installed').sort((x,y)=>effDue(x).localeCompare(effDue(y)));
+  return{title:'Install & Delivery Schedule',head:['Due','W/O','Client','Project','City','Route','Ready?','Description','Install hrs','Rep','Rush','Status'],
+   rows:a.map(o=>[fmtDate(effDue(o)),o.wo,o.client,o.project,o.city,o.route,o.stage==='Production complete'?'READY':'In production',o.description,Math.round(installHours(o)*10)/10,o.rep,o.rush?'RUSH':'',left(o)<0?`${-left(o)} days late`:left(o)===0?'Due today':`${left(o)} days left`]),late:a.map(o=>left(o)<0),widths:[10,9,24,20,14,10,12,40,9,6,6,12]};
+ }
+ const a=schedule().filter(FILTERS.find(f=>f.key===ui.filter).test).filter(o=>!ui.rep||o.rep===ui.rep);
+ return{title:'Production Schedule'+(ui.filter!=='all'?` — ${FILTERS.find(f=>f.key===ui.filter).label}`:''),head:['#','W/O','Received','Due','New due','Status','Client','Project','City','Description','Rep','Route','Stage','Rush','Billing',...DEPARTMENTS.map(d=>d.label),'Total hrs','Units','Sales','Install $'],
+  rows:a.map(o=>[lineOf(o),o.wo,fmtDate(o.received),fmtDate(o.due),fmtDate(o.newDue),isLate(o)?`${-left(o)} days late`:left(o)===0?'Due today':`${left(o)} days left`,o.client,o.project,o.city,o.description,o.rep,o.route,stageLabel(o),o.rush?'RUSH':'',o.billing,...DEPARTMENTS.map(d=>o.hours[d.key]||''),totalHours(o),o.units,o.sales,o.installPrice]),late:a.map(isLate),widths:[4,9,10,10,10,13,24,20,14,40,6,10,14,6,10,...DEPARTMENTS.map(()=>8),8,7,11,10]};
+}
+async function exportExcel(which){
+ try{
+  const X=await loadXLSX(),L=listFor(which),stampTxt=TODAY.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+  const ws=X.utils.aoa_to_sheet([[`Fusion Sign & Design — ${L.title}`],[`Printed ${stampTxt} · ${L.rows.length} orders`],[],L.head,...L.rows]);
+  ws['!cols']=L.widths.map(w=>({wch:w}));ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:8}}];ws['!autofilter']={ref:X.utils.encode_range({s:{r:3,c:0},e:{r:3+L.rows.length,c:L.head.length-1}})};
+  ws['!margins']={left:.25,right:.25,top:.4,bottom:.4,header:.2,footer:.2};
+  const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,which==='installs'?'Install schedule':'Production schedule');
+  X.writeFile(wb,`${L.title.split(' —')[0]} ${isoDate(TODAY)}.xlsx`);toast('Excel file downloaded');
+ }catch(e){toast(e.message)}
+}
+function printList(which){
+ const L=listFor(which),cut=which==='installs'?L.head:L.head.filter((h,i)=>i<15||h==='Total hrs');
+ const idx=cut.map(h=>L.head.indexOf(h));
+ $('printArea').innerHTML=`<h1>Fusion Sign &amp; Design — ${esc(L.title)}</h1><p>${TODAY.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})} · ${L.rows.length} orders</p><table><thead><tr>${cut.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${L.rows.map((r,i)=>`<tr class="${L.late[i]?'late':''}">${idx.map(j=>`<td>${esc(r[j])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+ setTimeout(()=>window.print(),50);
+}
+
+/* =====================================================================
+   11c. IMPORT FROM ACCESS — reads the Master Schedule export (or any
+   sheet with the same column names) and moves open orders in once.
+   ===================================================================== */
+let importRows=[];
+const DEPT_MAP={PRESS:'press',LATEX:'print',EPSON:'print',DCS:'print',CET:'print','950':'print',PLOTTER:'print',LAZER:'print',LASER:'print',PRINT:'print',CNC:'cnc',FAB:'fabrication',PAINT:'paint',SEWING:'sewing',APPLICATION:'application','SIGN SHOP':'signShop'};
+function toIso(v){
+ if(v instanceof Date&&!isNaN(v))return isoDate(v);
+ if(typeof v==='number'&&v>20000&&v<80000){const d=new Date(Math.round((v-25569)*864e5));return`${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())}`}
+ const m=String(v||'').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);if(m){const y=m[3].length===2?2000+ +m[3]:+m[3];return`${y}-${pad(m[1])}-${pad(m[2])}`}
+ return'';
+}
+const toNum=v=>+String(v??'').replace(/[$,\s]/g,'')||0;
+function routeFrom(note){const n=String(note||'').toUpperCase().replace(/\s+/g,'');if(/INS|NSTAL/.test(n))return['Install',true];if(/DELIV/.test(n))return['Delivery',true];if(/SHIP/.test(n))return['Shipping',true];if(/CPU|PICK/.test(n))return['Customer pickup',true];return['Customer pickup',false]}
+function billingFrom(t){const u=String(t||'').toUpperCase().replace(/[\s.\/]/g,'');if(!u||u==='PB'||u==='INSTALL')return['PB',u!=='INSTALL'];if(u==='BID')return['BID',true];if(u==='TM'||u==='T&M')return['T&M',true];if(u.startsWith('NC')){const r=u.slice(2);return[r.startsWith('PROD')?'NC Production':r.startsWith('INST')?'NC Install':r.startsWith('WARR')?'NC Warranty':'NC Sales',true]}return['PB',false]}
+function parseSheet(X,wb){
+ const rows=X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''});
+ const hi=rows.findIndex(r=>r.some(c=>String(c).trim().toUpperCase()==='W/O'));if(hi<0)throw new Error('Could not find the “W/O” column. Use the Master Schedule export.');
+ const H=rows[hi].map(c=>String(c).trim().toUpperCase()),at=(name,n=0)=>{const all=H.map((h,i)=>h===name?i:-1).filter(i=>i>=0);return n<0?all[all.length-1]:all[n]};
+ const col={wo:at('W/O'),rec:at('RECVD'),due:at('DUE'),newDue:at('NEW DUE'),city:at('CITY'),client:at('CLIENT'),project:at('PROJECT'),desc:at('DESCRIPTION'),rep:at('REP'),notes:at('NOTES'),bill:at('TYPE',-1),units:at('UNITS'),sales:at('SALES'),install:at('INSTALL',-1)};
+ const existing=new Set(state.workOrders.map(o=>o.wo)),seen=new Set(),out=[],issues=[];let skipped=0;
+ for(const r of rows.slice(hi+1)){
+  const wo=toNum(r[col.wo]);if(!wo||(!r[col.client]&&!r[col.due])){if(String(r[col.wo]).trim())skipped++;continue}
+  if(existing.has(wo)||seen.has(wo)){issues.push(`W/O ${wo}: already in the list — skipped`);skipped++;continue}seen.add(wo);
+  const note=[],rec=toIso(r[col.rec]),d=toIso(r[col.due]),nd=toIso(r[col.newDue]);
+  let due=okYear(d||'0')?d:'',newDue=okYear(nd||'0')&&nd!==due?nd:'';
+  if(!due){due=newDue||daysFromToday(0);newDue='';note.push(`due date ${d||String(r[col.due])||'(blank)'} looked wrong — set to ${fmtDate(due)}`)}
+  if(nd&&!okYear(nd))note.push(`new due ${nd} looked wrong — ignored`);
+  const[route,okRoute]=routeFrom(r[col.notes]);if(!okRoute&&String(r[col.notes]).trim())note.push(`note “${r[col.notes]}” isn't a route — set to Customer pickup`);
+  const[billing,okBill]=billingFrom(r[col.bill]);if(!okBill)note.push(`billing “${r[col.bill]}” → PB`);
+  if(!String(r[col.client]).trim())note.push('no client');
+  const hours={};DEPARTMENTS.forEach(dd=>hours[dd.key]=0);H.forEach((h,i)=>{const k=DEPT_MAP[h];if(k)hours[k]+=toNum(r[i])});
+  const msgs=[{from:'Import',text:'Imported from Access'+(String(r[col.notes]).trim()?` · Access note: ${r[col.notes]}`:''),system:true}];
+  if(note.length){issues.push(`W/O ${wo}: ${note.join('; ')}`);msgs.push({from:'Import',text:'Check: '+note.join('; '),system:true})}
+  out.push(makeWorkOrder({wo,received:okYear(rec||'0')?rec:due,due,newDue,client:String(r[col.client]).trim(),city:String(r[col.city]).trim(),project:String(r[col.project]).trim(),description:String(r[col.desc]).trim(),rep:String(r[col.rep]).trim().toUpperCase(),route,billing,stage:'In production',units:toNum(r[col.units]),sales:toNum(r[col.sales]),installPrice:col.install!=null?toNum(r[col.install]):0,hours,messages:msgs}));
+ }
+ return{out,issues,skipped};
+}
+function openImport(){
+ $('mbox').innerHTML=`<div class="dh" style="padding-bottom:14px"><div class="top"><div style="margin-inline-end:auto"><h2>Import from Access</h2><p class="sub">Move your open orders in once, no retyping</p></div><button type="button" id="mx">Cancel</button></div></div>
+ <div class="db"><div class="sec"><ol style="margin:0;padding-inline-start:20px;line-height:1.7"><li>Run the <b>Master Schedule</b> in Access and save it as Excel (.xls or .xlsx).</li><li>Choose that file below.</li><li>Check the preview, then import.</li></ol>
+ <div class="drop" id="impDrop" style="margin-top:14px"><b>Drop the Excel file here</b><br><button class="pri" id="impPick">Choose file</button><input type="file" id="impFile" hidden accept=".xls,.xlsx,.csv"></div><div id="impOut"></div></div></div>`;
+ $('modal').classList.add('open');document.body.style.overflow='hidden';
+}
+async function readImport(file){
+ $('impOut').innerHTML='<p class="mut">Reading…</p>';
+ try{const X=await loadXLSX(),wb=X.read(await file.arrayBuffer(),{cellDates:true});const{out,issues,skipped}=parseSheet(X,wb);importRows=out;
+  const late=out.filter(isLate).length;
+  $('impOut').innerHTML=`<div class="kpis" style="margin-top:14px"><div class="kpi"><span class="small mut">Ready to import</span><b>${out.length}</b></div><div class="kpi"><span class="small mut">Need a look</span><b>${issues.filter(i=>!i.includes('skipped')).length}</b></div><div class="kpi"><span class="small mut">Skipped</span><b>${skipped}</b></div><div class="kpi"><span class="small mut">Already late</span><b>${late}</b></div></div>
+  ${issues.length?`<h3 style="font-size:15px;margin:6px 0 8px">Things to double-check after import</h3><div class="issues">${issues.map(i=>`<div>${esc(i)}</div>`).join('')}</div><p class="small mut">Each of these jobs gets a “Check:” note in its messages so nothing slips.</p>`:''}
+  <button class="pri big" id="impGo" style="margin-top:14px" ${out.length?'':'disabled'}>Import ${out.length} work order${out.length===1?'':'s'}</button>`;
+ }catch(e){$('impOut').innerHTML=`<p class="err">${esc(e.message)}</p>`}
+}
+async function runImport(){
+ const list=importRows;importRows=[];if(!list.length)return;
+ state.workOrders.push(...list);closeNew();ui.filter='all';render();toast(`${list.length} work orders imported`);
+ try{await DataAPI.importWorkOrders(list)}catch(e){toast('Import not saved — '+e.message)}
 }
 
 /* =====================================================================
@@ -768,7 +1017,7 @@ function bind(){
  window.addEventListener('hashchange',route);
  $('bell').onclick=e=>{e.stopPropagation();$('notes').classList.toggle('open')};
  document.addEventListener('click',e=>{if(!$('notes').contains(e.target))$('notes').classList.remove('open')});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('lightbox').classList.contains('open'))return $('lightbox').classList.remove('open');if($('modal').classList.contains('open'))return closeNew();closeSheet()}});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('lightbox').classList.contains('open'))return $('lightbox').classList.remove('open');if($('modal').classList.contains('open'))return $('nf')?askDiscard():closeNew();closeSheet()}});
  document.addEventListener('click',async e=>{if(!e.target.closest('[data-reset]'))return;const d=await DataAPI.reset();Object.assign(state,d);closeSheet();render();toast(CONFIG.USE_API?'Reloaded':'Demo data reset')});
  $('undoBtn').onclick=()=>{const f=undoFn;undoFn=null;$('toast').classList.remove('on');if(f)f()};
  $('tiles').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){ui.filter=b.dataset.f;renderSchedule()}});
@@ -788,9 +1037,23 @@ function bind(){
  $('drawer').addEventListener('change',onSheetChange);
  $('fileIn').onchange=onFiles;
  $('lightbox').addEventListener('click',e=>{if(e.target.id==='lbx'||e.target===$('lightbox'))$('lightbox').classList.remove('open')});
- $('newBtn').onclick=$('fab').onclick=openNew;
- $('modal').addEventListener('click',e=>{if(e.target.id==='mx'||e.target===$('modal'))closeNew()});
- $('modal').addEventListener('change',e=>{if(e.target.id==='n-job'){$('n-due').value=daysFromToday(state.settings.leadTimes[+e.target.value].days)}if(e.target.id==='n-rush')$('rushBox').hidden=!e.target.checked;if(e.target.id==='n-job'||e.target.id==='n-due')setHint()});
+ $('newBtn').onclick=$('fab').onclick=()=>openNew();
+ /* New work order + import share the modal. Tapping outside never closes it. */
+ $('modal').addEventListener('click',e=>{const t=e.target;
+  if(t.id==='mx')return $('nf')?askDiscard():closeNew();
+  if(t.id==='keep')return restoreFoot();
+  if(t.id==='discard'){saveDraft();return closeNew()}
+  if(t.id==='startOver'){clearDraft();return openNew(false)}
+  if(t.id==='impPick')return $('impFile').click();
+  if(t.id==='impGo')return runImport();
+ });
+ $('modal').addEventListener('input',e=>{if(!$('nf'))return;saveDraft();if(e.target.name==='sales')updateLead(false)});
+ $('modal').addEventListener('change',e=>{const n=e.target.name;if(e.target.id==='impFile'&&e.target.files[0])return readImport(e.target.files[0]);if(!$('nf'))return;if(n==='job'||n==='qty')updateLead(true);else if(n==='due')updateLead(false);saveDraft()});
+ /* drag & drop: proofs onto the work order, Excel onto the import box */
+ const dz=(e,on)=>{const d=e.target.closest('#drop,#impDrop');if(!d)return;e.preventDefault();d.classList.toggle('over',on)};
+ for(const root of [$('drawer'),$('modal')]){root.addEventListener('dragover',e=>dz(e,true));root.addEventListener('dragleave',e=>dz(e,false));
+  root.addEventListener('drop',e=>{const d=e.target.closest('#drop,#impDrop');if(!d)return;e.preventDefault();d.classList.remove('over');const files=[...e.dataTransfer.files];if(!files.length)return;if(d.id==='impDrop')readImport(files[0]);else{const o=byId(ui.openId);if(o)addFiles(o,files)}})}
+ document.addEventListener('click',e=>{const x=e.target.closest('[data-export]'),p=e.target.closest('[data-print]'),im=e.target.closest('[data-import]');if(x)exportExcel(x.dataset.export);if(p)printList(p.dataset.print);if(im)openImport()});
  $('modal').addEventListener('submit',onNewSubmit);
 }
 async function boot(){

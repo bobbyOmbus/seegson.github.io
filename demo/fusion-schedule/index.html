@@ -161,8 +161,13 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:700px){.lanes{grid-template-columns:1fr}.lane.empty0{display:none}}
 </style>
 <section class="view" id="v-installs">
- <div class="ph"><div><h1>Installs &amp; deliveries</h1><p id="instNote"></p></div><div class="acts"><button data-export="installs">Excel</button><button data-print="installs">Print</button></div></div>
- <div class="lanes" id="lanes"></div>
+ <div class="ph"><div><h1>Installs &amp; deliveries</h1><p id="instNote"></p></div><div class="acts"><button data-crews hidden>Crews</button><button data-export="installs">Excel</button><button data-print="installs" class="pri">Print</button></div></div>
+ <div class="seg" id="instTabs" style="margin-bottom:14px"></div>
+ <div id="instBoard"><div class="lanes" id="lanes"></div></div>
+ <div id="instDay" hidden>
+  <div class="dayhead"><div class="seg" id="dayChips"></div><label class="dpick"><span class="l small mut">Install date</span><input type="date" id="dayPick"></label></div>
+  <div id="dayOut"></div>
+ </div>
 </section>
 
 <style>
@@ -312,6 +317,30 @@ details.more .in{padding:0 16px 16px}
  #printArea tr.late td{background:#fde8eb}
  #printArea tr{break-inside:avoid}
 }
+
+.dayhead{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px}
+.dayhead .seg{flex:1 1 300px}
+.dpick{flex:0 1 200px}
+.dsum{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.crewgrp{margin-bottom:16px}
+.crewgrp h3{display:flex;align-items:center;gap:10px;font-size:16px;margin:0 2px 8px}
+.swatch{width:16px;height:16px;border-radius:5px;flex:none;border:1px solid rgba(0,0,0,.15)}
+.djob{background:var(--panel);border:1px solid var(--line);border-left:8px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;box-shadow:var(--sh);display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px;align-items:start}
+.djob .info p{margin:2px 0}
+.djob .ctl{display:grid;grid-template-columns:minmax(0,1.6fr) 80px minmax(0,1fr);gap:8px}
+.djob .ctl .wide{grid-column:1/-1}
+.djob label.l{margin-bottom:2px}
+.djob select,.djob input{min-height:44px;padding:8px 10px}
+@media(max-width:800px){.djob{grid-template-columns:1fr}}
+.addrow{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}.addrow select{flex:1 1 260px}
+.crewrow{display:grid;grid-template-columns:minmax(0,1fr) 90px auto;gap:8px;align-items:end;padding:10px 0;border-bottom:1px solid var(--line)}
+.colors{display:flex;gap:6px;flex-wrap:wrap;grid-column:1/-1}
+.colors button{width:34px;height:34px;min-height:0;padding:0;border-radius:9px;border:2px solid transparent}
+.colors button.on{border-color:var(--ink)}
+.nf-files{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.nf-files span{display:inline-flex;align-items:center;gap:6px;background:var(--zone);border-radius:99px;padding:4px 6px 4px 12px;font-size:14px}
+.nf-files button{min-height:28px;width:28px;padding:0;border-radius:99px;border:0;background:var(--panel)}
+@media print{#printArea td.crew{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-weight:700}#printArea h1.band{background:#c8102e!important;color:#fff;padding:6px 8px;-webkit-print-color-adjust:exact;print-color-adjust:exact;text-align:center}#printArea .foot{margin-top:10px;font-weight:700;font-size:11px}}
 </style>
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-label="Work order"></aside>
@@ -352,9 +381,21 @@ const DEFAULT_SETTINGS={
  rushFeeRate:0.30,                    // 30% rush fee when due is sooner than the lead time
  preProMeetingOver:4000,              // orders over this need a pre-production meeting
  cutoffHour:14,                       // orders after 2pm process the next business day
- /* hours per week, from Gerardo 12/16. Fab: he wrote 16 for 4 people, using 160 (4 x 40) until confirmed.
-    Print, Sewing and Sign Shop not given yet. */
- capacity:{press:40,print:160,application:40,sewing:80,signShop:80,paint:440,fabrication:160,cnc:80,install:600},
+ version:2,                           // bump when defaults change; saved demo data keeps its work orders
+ /* hours per week, confirmed by Gerardo 12/17 */
+ capacity:{press:40,print:160,application:40,sewing:40,signShop:40,paint:360,fabrication:160,cnc:80,install:600},
+ /* install crews the coordinator picks from on the day sheet (editable in the app) */
+ crews:[
+  {name:'Ilder / Jonathan',color:'#7dd3fc',truck:'5'},
+  {name:'Dennis / Thomas',color:'#86efac',truck:'6'},
+  {name:'Israel / Nicholas',color:'#fca5a5',truck:'7'},
+  {name:'Alex / Billy',color:'#fcd34d',truck:'3'},
+  {name:'Matthew / Ramon',color:'#5eead4',truck:'8'},
+  {name:'Juan G / Cesar L',color:'#93c5fd',truck:'10'},
+  {name:'Fred',color:'#fdba74',truck:'8'}
+ ],
+ startTimes:['5:00','5:30','6:00','6:30','7:00','7:30','8:00','9:00','10:00','12:00'],
+ dayNotes:{},                         // per install day, e.g. vehicles not in use
  /* Fusion "Standard Production Lead Times" sheet (updated 8/4/23).
     unit 'days' = full working days after the process date; 'weeks' = calendar weeks.
     extraEach = added per additional item on the same S/O (monuments: +2 weeks each). */
@@ -393,7 +434,7 @@ const DEFAULT_SETTINGS={
   {label:'Wind Master signs',min:4,max:7,unit:'days'}
  ],
  reps:['ROT','RC','AH','SM','DC','LH','AP'],
- billingTypes:['PB','BID','T&M','NC Sales','NC Production','NC Install','NC Warranty']   // PB = Price Book, BID = bid job, T&M = time & material, NC = no charge
+ billingTypes:['PB','BID','T&M','NC Sales','NC Production','NC Install','NC Warranty'],   // PB = Price Book, BID = bid job, T&M = time & material, NC = no charge
 };
 
 /* Fixed app vocabulary */
@@ -439,12 +480,12 @@ const DEMO={
   {wo:121497,received:D(-40),due:D(-26),client:'MBK Rental Living',city:'Thousand Oaks',project:'The Sanctuary',description:'(18) Unit directionals',rep:'ROT',route:'Install',stage:'In production',sales:2250,cost:900,installPrice:865,units:18,hours:hrs({press:.5,print:4,application:3,cnc:2})},
   {wo:122050,received:D(-45),due:D(-26),newDue:D(-2),dueReason:'Vinyl on backorder 3 days',client:'Itule Real Estate',city:'Simi Valley',project:'Churchill',description:'Production of large sign package',rep:'ROT',route:'Install',stage:'In production',sales:23295,cost:9800,installPrice:14470,units:2360,hours:hrs({press:4,print:42,application:30,signShop:8,paint:10,fabrication:12,cnc:14}),
    messages:[{at:'Earlier',from:'Gerardo',to:'Sales rep (ROT)',text:'Due date moved — vinyl on backorder 3 days.'},{at:'Earlier',from:'ROT',to:'Gerardo',text:'Client is OK with the new date.'}]},
-  {wo:122720,received:D(-30),due:D(-20),client:'McCarthy Building Co.',city:'San Bernardino',project:'SB Valley College',description:'(1) Illuminated cabinet sign',rep:'DC',route:'Install',stage:'Production complete',sales:18100,cost:7200,installPrice:3935,units:1,hours:hrs({print:4,application:3,signShop:12,paint:6,fabrication:18,cnc:4}),
+  {wo:122720,installDate:D(1),crew:'Israel / Nicholas',truck:'7',startTime:'5:00',received:D(-30),due:D(-20),client:'McCarthy Building Co.',city:'San Bernardino',project:'SB Valley College',description:'(1) Illuminated cabinet sign',rep:'DC',route:'Install',stage:'Production complete',sales:18100,cost:7200,installPrice:3935,units:1,hours:hrs({print:4,application:3,signShop:12,paint:6,fabrication:18,cnc:4}),
    messages:[{at:'Earlier',from:'Production',to:'Everyone',text:'Cabinet is wired and tested. Ready for install.'},{at:'Earlier',from:'Install coordinator',to:'Everyone',text:'Crew scheduled for Thursday morning.'}],files:[{name:'Proof_v2.pdf',color:0}]},
   {wo:122474,received:D(-28),due:D(-14),client:'Brookfield Residential',city:'Ontario',project:'Bloom @ Edenglen',description:'(18) Wayfinding, (36) address cut-out copy',rep:'ROT',route:'Install',stage:'In production',sales:26550,cost:11000,installPrice:9210,units:54,hours:hrs({press:2,print:22,application:18,signShop:6,paint:8,fabrication:10,cnc:16}),files:[{name:'Wayfinding_proofs.pdf',color:1}]},
   {wo:121964,received:D(-25),due:D(-12),client:'Rancho Mission Viejo',city:'Rancho Mission Viejo',project:'RMV',description:'(16) Flag poles, (4) community IDs',rep:'ROT',route:'Install',stage:'In production',sales:57232.64,cost:24000,installPrice:6150,units:20,hours:hrs({press:2,print:10,application:6,sewing:12,signShop:4,paint:6,fabrication:14,cnc:4})},
   {wo:122476,received:D(-30),due:D(-12),client:'Lewis Management Corp',city:'Rancho Cucamonga',project:'Montecito',description:'(256) ADA signs, (265) garage IDs, (64) illuminated',rep:'ROT',route:'Install',stage:'In production',sales:70175,cost:29000,installPrice:27535,units:1867,hours:hrs({press:6,print:48,application:40,signShop:10,paint:6,fabrication:8,cnc:30})},
-  {wo:110598,received:D(-40),due:D(-11),client:'Raintree Partners',city:'San Diego',project:'Axiom La Jolla',description:'Production of very large sign package',rep:'ROT',route:'Install',stage:'Production complete',sales:78615,cost:31000,installPrice:6072,units:465,hours:hrs({press:4,print:36,application:30,signShop:10,paint:12,fabrication:16,cnc:18}),files:[{name:'Axiom_package_v3.pdf',color:2}]},
+  {wo:110598,installDate:D(1),crew:'Juan G / Cesar L',truck:'10',startTime:'5:00',received:D(-40),due:D(-11),client:'Raintree Partners',city:'San Diego',project:'Axiom La Jolla',description:'Production of very large sign package',rep:'ROT',route:'Install',stage:'Production complete',sales:78615,cost:31000,installPrice:6072,units:465,hours:hrs({press:4,print:36,application:30,signShop:10,paint:12,fabrication:16,cnc:18}),files:[{name:'Axiom_package_v3.pdf',color:2}]},
   {wo:123982,received:D(-14),due:D(-6),client:'Robertsons',city:'Corona',project:'Christmas card',description:'(2,300) Christmas cards',rep:'SM',route:'Customer pickup',stage:'Production complete',sales:1165,cost:420,installPrice:0,units:2300,hours:hrs({press:6,print:4})},
   {wo:120930,received:D(-20),due:D(-5),client:'Western National',city:'Rancho Mission Viejo',project:'Esencia',description:'(5) Dory banners',rep:'ROT',route:'Install',stage:'In production',rush:true,rushApprovedBy:'Production manager',sales:450,cost:180,installPrice:530,units:5,hours:hrs({print:3,application:1,sewing:2})},
   {wo:110098,received:D(-35),due:D(-4),client:'Lewis Management',city:'Upland',project:'The Haven',description:'Production of large sign package',rep:'ROT',route:'Install',stage:'In production',sales:30128,cost:12500,installPrice:12536,units:55,hours:hrs({press:3,print:30,application:24,signShop:8,paint:10,fabrication:14,cnc:12})},
@@ -454,9 +495,9 @@ const DEMO={
   {wo:122389,received:D(-14),due:D(-1),client:'Trumark Homes',city:'Irvine',project:'Andara at Luna Park',description:'(18) Building address signs',rep:'AH',route:'Install',stage:'In production',sales:4050,cost:1600,installPrice:2495,units:18,hours:hrs({print:6,application:5,paint:2,cnc:6})},
   {wo:119362,received:D(-6),due:D(0),client:'Essex Property Trust',city:'Marina Del Rey',project:'Aqua at Marina Del Rey',description:'(1) Fitness center, (3) fitness rules signs',rep:'ROT',route:'Shipping',stage:'In production',sales:660,cost:240,installPrice:65,units:4,hours:hrs({print:2,application:1.5})},
   {wo:123456,received:D(-6),due:D(0),client:'AGC Apprenticeship',city:'Riverside',project:'AGC Riverside',description:'(1) New building sign',rep:'DC',route:'Install',stage:'In production',rush:true,rushApprovedBy:'Production manager',sales:3150,cost:1300,installPrice:750,units:1,hours:hrs({print:3,application:2,signShop:4,paint:3,fabrication:6,cnc:2})},
-  {wo:121089,received:D(-8),due:D(1),client:'First Industrial Realty Trust',city:'Riverside',project:'909–972 Columbia',description:'(1) Lighted monument sign',rep:'RC',route:'Install',stage:'In production',sales:20310,cost:8400,installPrice:7650,units:1,hours:hrs({press:1,print:6,application:4,signShop:10,paint:8,fabrication:20,cnc:8}),files:[{name:'Monument_elevation.pdf',color:3}]},
-  {wo:124273,received:D(-10),due:D(1),client:'Itule Real Estate',city:'Simi Valley',project:'Churchill',description:'Small sign package',rep:'ROT',route:'Install',stage:'Queued',sales:1745,cost:700,installPrice:692.5,units:6,hours:hrs({print:4,application:3,cnc:2})},
-  {wo:124418,received:D(-5),due:D(1),client:'Melia Homes',city:'Irvine',project:'Melia model homes',description:'(6) A-frame faces',rep:'ROT',route:'Delivery',stage:'Queued',sales:330,cost:120,installPrice:125,units:6,hours:hrs({print:2,application:1})},
+  {wo:121089,installDate:D(1),crew:'Ilder / Jonathan',truck:'5',startTime:'5:00',received:D(-8),due:D(1),client:'First Industrial Realty Trust',city:'Riverside',project:'909–972 Columbia',description:'(1) Lighted monument sign',rep:'RC',route:'Install',stage:'In production',sales:20310,cost:8400,installPrice:7650,units:1,hours:hrs({press:1,print:6,application:4,signShop:10,paint:8,fabrication:20,cnc:8}),files:[{name:'Monument_elevation.pdf',color:3}]},
+  {wo:124273,installDate:D(1),crew:'Dennis / Thomas',truck:'6',startTime:'6:00',received:D(-10),due:D(1),client:'Itule Real Estate',city:'Simi Valley',project:'Churchill',description:'Small sign package',rep:'ROT',route:'Install',stage:'Queued',sales:1745,cost:700,installPrice:692.5,units:6,hours:hrs({print:4,application:3,cnc:2})},
+  {wo:124418,installDate:D(1),crew:'Alex / Billy',truck:'3',startTime:'6:00',received:D(-5),due:D(1),client:'Melia Homes',city:'Irvine',project:'Melia model homes',description:'(6) A-frame faces',rep:'ROT',route:'Delivery',stage:'Queued',sales:330,cost:120,installPrice:125,units:6,hours:hrs({print:2,application:1})},
   {wo:121098,received:D(-6),due:D(2),client:'E&S Ring Management',city:'Marina Del Rey',project:'Mariners Village',description:'(30) Unit IDs, (1) hallway directionals, (9) exit signs',rep:'ROT',route:'Install',stage:'Queued',sales:3275,cost:1300,installPrice:1050,units:42,hours:hrs({print:6,application:5,cnc:4})},
   {wo:123780,received:D(-6),due:D(2),client:'MBK Rental Living',city:'Thousand Oaks',project:'The Sanctuary',description:'(46) Fire signs',rep:'ROT',route:'Install',stage:'Queued',sales:3005,cost:1200,installPrice:1987,units:46,hours:hrs({print:6,application:4,cnc:3})},
   {wo:123783,received:D(-6),due:D(3),client:'AMC',city:'Rancho Palos Verdes',project:'Highridge',description:'(1) Welcome sign, (1) illuminated sign',rep:'RC',route:'Install',stage:'Queued',sales:12660,cost:5100,installPrice:1615,units:1,hours:hrs({press:1,print:6,application:4,signShop:8,paint:6,fabrication:14,cnc:6})},
@@ -488,6 +529,7 @@ function makeWorkOrder(o){
   product:o.product||'',monuments:+o.monuments||1,rushFeeCharged:o.rushFeeCharged??true,preProMeetingDone:!!o.preProMeetingDone,
   files:(o.files||[]).map(f=>({name:f.name,type:f.type||'',size:f.size||0,key:f.key||'',url:f.url||'',color:f.color||0,addedBy:f.addedBy||'',addedAt:f.addedAt||''})),
   messages:(o.messages||[]).map(m=>({at:m.at||stamp(),from:m.from,to:m.to||'Everyone',text:m.text,system:!!m.system})),
+  installDate:o.installDate||'',crew:o.crew||'',truck:o.truck||'',startTime:o.startTime||'',
   closedOn:o.closedOn||'',createdAt:o.createdAt||new Date().toISOString(),updatedAt:o.updatedAt||new Date().toISOString()
  };
 }
@@ -520,8 +562,10 @@ const LocalStore={
  read(){try{return JSON.parse(localStorage.getItem(CONFIG.STORAGE_KEY))}catch(e){return null}},
  write(db){try{localStorage.setItem(CONFIG.STORAGE_KEY,JSON.stringify(db))}catch(e){}},
  fresh(){return{workOrders:CONFIG.SHOW_DEMO_DATA?DEMO.workOrders.map(makeWorkOrder):[],settings:structuredClone(DEFAULT_SETTINGS),notifications:CONFIG.SHOW_DEMO_DATA?structuredClone(DEMO.notifications):[]}},
- db(){let d=this.read();if(!d||!d.workOrders){d=this.fresh();this.write(d)}return d},
- async loadAll(){return structuredClone(this.db())},
+ db(){let d=this.read();if(!d||!d.workOrders){d=this.fresh();this.write(d)}
+  if((d.settings?.version||0)<DEFAULT_SETTINGS.version){d.settings={...structuredClone(DEFAULT_SETTINGS),dayNotes:d.settings?.dayNotes||{}};d.workOrders=d.workOrders.map(makeWorkOrder);this.write(d)} // keep their orders, refresh defaults
+  return d},
+ async loadAll(){const d=structuredClone(this.db());d.workOrders=d.workOrders.map(makeWorkOrder);d.settings={...structuredClone(DEFAULT_SETTINGS),...d.settings};return d},
  async saveWorkOrder(o){const d=this.db(),i=d.workOrders.findIndex(x=>x.id===o.id);i<0?d.workOrders.push(o):d.workOrders[i]=o;this.write(d);return o},
  async createWorkOrder(o){return this.saveWorkOrder(o)},
  async saveSettings(s){const d=this.db();d.settings=s;this.write(d);return s},
@@ -553,7 +597,7 @@ const DataAPI=CONFIG.USE_API?AwsStore:LocalStore;
    4. STATE + HELPERS
    ===================================================================== */
 const state={workOrders:[],settings:structuredClone(DEFAULT_SETTINGS),notifications:[]};
-const ui={view:'schedule',role:CONFIG.CURRENT_USER.role,filter:'all',rep:'',search:'',week:0,report:'wip',from:daysFromToday(-30),to:daysFromToday(0),openId:null,tab:'job'};
+const ui={view:'schedule',role:CONFIG.CURRENT_USER.role,filter:'all',rep:'',search:'',week:0,report:'wip',from:daysFromToday(-30),to:daysFromToday(0),openId:null,tab:'job',instTab:'day',instDate:daysFromToday(1)};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'$'+Math.round(n||0).toLocaleString('en-US');
@@ -687,15 +731,62 @@ function renderSchedule(){
 }
 
 /* =====================================================================
-   7. INSTALLS BOARD
+   7. INSTALLS — Board (what's coming) and Day sheet (who goes where, to print)
    ===================================================================== */
+const installDay=o=>o.installDate||effDue(o);
+const fieldOpen=o=>isFieldJob(o)&&isOpen(o);
+const crewOf=name=>state.settings.crews.find(c=>c.name===name);
+const canPlan=()=>ui.role==='scheduler'||ui.role==='coordinator';
+const dayTitle=d=>parseDate(d).toLocaleDateString('en-US',{weekday:'short'}).toUpperCase()+' '+`${pad(parseDate(d).getMonth()+1)}.${pad(parseDate(d).getDate())}.${parseDate(d).getFullYear()}`;
 function renderInstalls(){
- const jobs=state.workOrders.filter(o=>isFieldJob(o)&&isOpen(o)&&o.stage!=='Installed').sort((a,b)=>effDue(a).localeCompare(effDue(b)));
- const lanes=[{label:'Overdue',test:o=>left(o)<0,cls:'late'},{label:'Today',test:o=>left(o)===0},{label:'Tomorrow',test:o=>left(o)===1},{label:'This week',test:o=>left(o)>1&&left(o)<=7},{label:'Later',test:o=>left(o)>7}];
- $('instNote').textContent=ui.role==='installer'?'Tap “Mark installed” when a job is done.':'Install and delivery orders land here on their own. Green = ready to go out.';
+ ui.instTab=ui.instTab||'day';if(!ui.instDate)ui.instDate=daysFromToday(1);
+ $('instTabs').innerHTML=[['day','Day sheet'],['board','Board']].map(([k,l])=>`<button class="${ui.instTab===k?'on':''}" data-it="${k}">${l}</button>`).join('');
+ $('instBoard').hidden=ui.instTab!=='board';$('instDay').hidden=ui.instTab!=='day';
+ document.querySelector('[data-crews]').hidden=!canPlan();
+ document.querySelector('[data-print="installs"]').textContent=ui.instTab==='day'?'Print this day':'Print';
+ $('instNote').textContent=ui.instTab==='day'?(canPlan()?'Pick a day, assign crews, trucks and start times, then print.':'The crew plan for the day.'):ui.role==='installer'?'Tap “Mark installed” when a job is done.':'Green = production finished and ready to go out.';
+ if(ui.instTab==='day')return renderDay();
+ const jobs=state.workOrders.filter(o=>fieldOpen(o)&&o.stage!=='Installed').sort((a,b)=>installDay(a).localeCompare(installDay(b)));
+ const dl=o=>daysUntil(installDay(o));
+ const lanes=[{label:'Overdue',test:o=>dl(o)<0,cls:'late'},{label:'Today',test:o=>dl(o)===0},{label:'Tomorrow',test:o=>dl(o)===1},{label:'This week',test:o=>dl(o)>1&&dl(o)<=7},{label:'Later',test:o=>dl(o)>7}];
  const can=ui.role!=='sales';
- $('lanes').innerHTML=lanes.map(l=>{const a=jobs.filter(l.test);return`<div class="lane ${l.cls||''} ${a.length?'':'empty0'}"><h3><span>${l.label}</span><span class="mut">${a.length}</span></h3>${a.map(o=>{const ready=o.stage==='Production complete';return`<div class="card${ready?' ready':''}"><p><span class="wo">${o.wo}</span> ${o.rush?'<span class="pill rush">Rush</span> ':''}<span class="pill ${ready?'ok':'warn'}">${ready?'Ready to go':'In production'}</span></p><p><b>${esc(o.client)}</b> · ${esc(o.project)}</p><p class="small mut">${esc(o.city)} · ${esc(o.route)} · due ${fmtDate(effDue(o))} · ~${num(installHours(o))} h</p><p class="small">${esc(o.description)}</p><div class="acts"><button data-open="${esc(o.id)}">Details</button>${can?`<button class="pri" data-done="${esc(o.id)}" ${ready?'':'disabled'}>Mark ${o.route==='Delivery'?'delivered':'installed'}</button>`:''}</div></div>`}).join('')||'<p class="small mut" style="margin:4px">Nothing here</p>'}</div>`}).join('')+(jobs.length?'':'<div class="empty">No installs or deliveries waiting.</div>');
+ $('lanes').innerHTML=lanes.map(l=>{const a=jobs.filter(l.test);return`<div class="lane ${l.cls||''} ${a.length?'':'empty0'}"><h3><span>${l.label}</span><span class="mut">${a.length}</span></h3>${a.map(o=>{const ready=o.stage==='Production complete',c=crewOf(o.crew);return`<div class="card${ready?' ready':''}"><p><span class="wo">${o.wo}</span> ${o.rush?'<span class="pill rush">Rush</span> ':''}<span class="pill ${ready?'ok':'warn'}">${ready?'Ready to go':'In production'}</span></p><p><b>${esc(o.client)}</b> · ${esc(o.project)}</p><p class="small mut">${esc(o.city)} · ${esc(o.route)} · ${fmtDate(installDay(o))}${o.startTime?' '+esc(o.startTime):''}</p>${c?`<p class="small"><span class="swatch" style="display:inline-block;vertical-align:-3px;background:${c.color}"></span> ${esc(c.name)}${o.truck?` · truck ${esc(o.truck)}`:''}</p>`:''}<p class="small">${esc(o.description)}</p><div class="acts"><button data-open="${esc(o.id)}">Details</button>${can?`<button class="pri" data-done="${esc(o.id)}" ${ready?'':'disabled'}>Mark ${o.route==='Delivery'?'delivered':'installed'}</button>`:''}</div></div>`}).join('')||'<p class="small mut" style="margin:4px">Nothing here</p>'}</div>`}).join('')+(jobs.length?'':'<div class="empty">No installs or deliveries waiting.</div>');
 }
+const dayJobs=d=>state.workOrders.filter(o=>fieldOpen(o)&&installDay(o)===d).sort((a,b)=>{const ia=state.settings.crews.findIndex(c=>c.name===a.crew),ib=state.settings.crews.findIndex(c=>c.name===b.crew);return((ia<0?99:ia)-(ib<0?99:ib))||(a.startTime||'').localeCompare(b.startTime||'')||a.wo-b.wo});
+function renderDay(){
+ const d=ui.instDate,E=canPlan(),dis=E?'':'disabled',S=state.settings;
+ const chips=[['Today',daysFromToday(0)],['Tomorrow',daysFromToday(1)],[parseDate(daysFromToday(2)).toLocaleDateString('en-US',{weekday:'short'}),daysFromToday(2)],[parseDate(daysFromToday(3)).toLocaleDateString('en-US',{weekday:'short'}),daysFromToday(3)]];
+ $('dayChips').innerHTML=chips.map(([l,v])=>`<button class="${v===d?'on':''}" data-day="${v}">${l}</button>`).join('');
+ $('dayPick').value=d;
+ const jobs=dayJobs(d),unassigned=jobs.filter(o=>!o.crew).length,notReady=jobs.filter(o=>o.stage!=='Production complete'&&o.stage!=='Installed').length;
+ const others=state.workOrders.filter(o=>fieldOpen(o)&&o.stage!=='Installed'&&installDay(o)!==d).sort((a,b)=>installDay(a).localeCompare(installDay(b)));
+ const ctl=o=>`<div class="ctl"><div><label class="l" for="cr-${esc(o.id)}">Crew</label><select id="cr-${esc(o.id)}" data-plan="crew" data-id="${esc(o.id)}" ${dis}><option value="">Pick a crew…</option>${S.crews.map(c=>`<option${c.name===o.crew?' selected':''}>${esc(c.name)}</option>`).join('')}</select></div><div><label class="l" for="tr-${esc(o.id)}">Truck</label><input id="tr-${esc(o.id)}" data-plan="truck" data-id="${esc(o.id)}" value="${esc(o.truck)}" inputmode="numeric" ${dis}></div><div><label class="l" for="st-${esc(o.id)}">Start</label><select id="st-${esc(o.id)}" data-plan="startTime" data-id="${esc(o.id)}" ${dis}><option value="">—</option>${S.startTimes.map(t=>`<option${t===o.startTime?' selected':''}>${t}</option>`).join('')}</select></div>${E?`<div class="wide"><label class="l" for="mv-${esc(o.id)}">Move to another day</label><input type="date" id="mv-${esc(o.id)}" data-plan="installDate" data-id="${esc(o.id)}" value="${installDay(o)}"></div>`:''}</div>`;
+ const job=o=>{const c=crewOf(o.crew),ready=o.stage==='Production complete'||o.stage==='Installed';return`<div class="djob" style="border-left-color:${c?c.color:'var(--line)'}"><div class="info"><p><span class="wo" data-open="${esc(o.id)}" role="button" tabindex="0" style="cursor:pointer">${o.wo}</span> ${o.rush?'<span class="pill rush">Rush</span>':''} <span class="pill ${ready?'ok':'warn'}">${ready?'Ready':'Still in production'}</span> <span class="pill cob">${esc(o.route)}</span></p><p><b>${esc(o.client)}</b> · ${esc(o.project)}</p><p class="small mut">${esc(o.city)} · rep ${esc(o.rep)} · ~${num(installHours(o))} h</p><p class="small">${esc(o.description)}</p></div>${ctl(o)}</div>`};
+ const groups=[...S.crews.map(c=>({c,list:jobs.filter(o=>o.crew===c.name)})),{c:null,list:jobs.filter(o=>!crewOf(o.crew))}].filter(g=>g.list.length);
+ $('dayOut').innerHTML=`<div class="dsum"><span class="pill cob">${jobs.length} job${jobs.length===1?'':'s'} · ${dayTitle(d)}</span>${unassigned?`<span class="pill warn">${unassigned} need a crew</span>`:jobs.length?'<span class="pill ok">Every job has a crew</span>':''}${notReady?`<span class="pill late">${notReady} not out of production yet</span>`:''}</div>
+  ${groups.map(g=>`<div class="crewgrp"><h3>${g.c?`<span class="swatch" style="background:${g.c.color}"></span>${esc(g.c.name)}${g.c.truck?` <span class="mut small">· truck ${esc(g.c.truck)}</span>`:''}`:'<span class="swatch"></span>No crew yet'} <span class="mut small">${g.list.length}</span></h3>${g.list.map(job).join('')}</div>`).join('')||'<div class="empty">Nothing scheduled for this day yet.</div>'}
+  ${E&&others.length?`<div class="addrow"><select id="addJob" aria-label="Add a job to this day"><option value="">+ Add another install or delivery to ${fmtDate(d)}…</option>${others.map(o=>`<option value="${esc(o.id)}">${o.wo} · ${esc(o.client)} · ${esc(o.project)} (${fmtDate(installDay(o))})</option>`).join('')}</select></div>`:''}
+  <div style="max-width:520px"><label class="l" for="dayNote">Vehicles not in use or down for service</label><input id="dayNote" value="${esc(S.dayNotes[d]||'')}" placeholder="e.g. 2, 4, 2009" ${dis}></div>`;
+}
+async function onPlanChange(e){
+ const t=e.target;
+ if(t.id==='dayPick'&&t.value){ui.instDate=t.value;return renderDay()}
+ if(t.id==='addJob'&&t.value){const o=byId(t.value);o.installDate=ui.instDate;addMessage(o,`Scheduled for ${fmtDate(ui.instDate)}`,'Everyone',true);renderDay();renderNav();await persist(o);return toast(`W/O ${o.wo} added to ${fmtDate(ui.instDate)}`)}
+ if(t.id==='dayNote'){state.settings.dayNotes[ui.instDate]=t.value.trim();try{await DataAPI.saveSettings(state.settings)}catch(x){toast('Could not save — '+x.message)}return}
+ const k=t.dataset.plan;if(!k||!canPlan())return;const o=byId(t.dataset.id);if(!o)return;
+ if(k==='installDate'){if(!t.value||!okYear(t.value))return toast('Check the date');o.installDate=t.value;addMessage(o,`Install moved to ${fmtDate(t.value)}`,'Everyone',true);toast(`W/O ${o.wo} moved to ${fmtDate(t.value)}`)}
+ else{o[k]=t.value;if(k==='crew'){const c=crewOf(t.value);if(c&&!o.truck)o.truck=c.truck;if(!o.installDate)o.installDate=ui.instDate;addMessage(o,t.value?`Crew: ${t.value} on ${fmtDate(installDay(o))}`:'Crew removed','Everyone',true)}}
+ renderDay();await persist(o);
+}
+/* crews: the coordinator adds, renames, recolors or removes crews */
+const CREW_COLORS=['#7dd3fc','#86efac','#fca5a5','#fcd34d','#5eead4','#93c5fd','#fdba74','#d8b4fe','#f9a8d4','#bef264','#cbd5e1'];
+function openCrews(){
+ $('mbox').innerHTML=`<div class="dh" style="padding-bottom:14px"><div class="top"><div style="margin-inline-end:auto"><h2>Install crews</h2><p class="sub">Names and colors show on the day sheet and the printout</p></div><button type="button" id="mx" class="pri">Done</button></div></div>
+ <div class="db"><div id="crewList">${state.settings.crews.map((c,i)=>`<div class="crewrow"><div><label class="l" for="cn-${i}">Crew name</label><input id="cn-${i}" data-crew="${i}" data-k="name" value="${esc(c.name)}"></div><div><label class="l" for="ct-${i}">Truck</label><input id="ct-${i}" data-crew="${i}" data-k="truck" value="${esc(c.truck)}" inputmode="numeric"></div><button data-delcrew="${i}" aria-label="Remove ${esc(c.name)}">Remove</button><div class="colors">${CREW_COLORS.map(k=>`<button style="background:${k}" class="${k===c.color?'on':''}" data-crew="${i}" data-color="${k}" aria-label="Color"></button>`).join('')}</div></div>`).join('')}</div>
+ <div class="addrow" style="margin-top:14px"><input id="newCrew" placeholder="New crew, e.g. Mike / Luis" style="flex:1 1 220px"><button class="pri" id="addCrew">Add crew</button></div></div>`;
+ $('modal').classList.add('open');document.body.style.overflow='hidden';
+}
+async function saveCrews(){try{await DataAPI.saveSettings(state.settings)}catch(x){toast('Could not save — '+x.message)}}
 
 /* =====================================================================
    8. CAPACITY
@@ -834,7 +925,7 @@ async function addFiles(o,list){
  addMessage(o,`Attached ${list.map(f=>f.name).join(', ')}`,'Everyone',true);render();openSheet(o.id);await persist(o);
  toast(`${list.length} file${list.length>1?'s':''} attached to W/O ${o.wo}`);
 }
-async function onFiles(e){const o=byId(ui.openId);const list=[...e.target.files];e.target.value='';if(o&&list.length)addFiles(o,list)}
+async function onFiles(e){const list=[...e.target.files];e.target.value='';const forNew=e.target.dataset.for==='new';e.target.dataset.for='';if(!list.length)return;if(forNew)return addPending(list);const o=byId(ui.openId);if(o)addFiles(o,list)}
 
 /* =====================================================================
    11. NEW WORK ORDER — only what's needed up front; the rest is optional.
@@ -845,14 +936,19 @@ const DRAFT_KEY=CONFIG.STORAGE_KEY+'-draft';
 const readDraft=()=>{try{return JSON.parse(localStorage.getItem(DRAFT_KEY))}catch(e){return null}};
 const saveDraft=()=>{try{const f=$('nf');if(!f)return;const d={};for(const el of f.elements)if(el.name)d[el.name]=el.type==='checkbox'?el.checked:el.type==='radio'?(el.checked?el.value:(d[el.name]??'')):el.value;d.savedAt=stamp();localStorage.setItem(DRAFT_KEY,JSON.stringify(d))}catch(e){}};
 const clearDraft=()=>{try{localStorage.removeItem(DRAFT_KEY)}catch(e){}};
-const formDirty=()=>{const f=$('nf');return!!f&&['client','description','project','city','sales'].some(n=>f.elements[n]&&String(f.elements[n].value).trim())};
+const formDirty=()=>{const f=$('nf');return!!f&&(pendingFiles.length>0||['client','description','project','city','sales'].some(n=>f.elements[n]&&String(f.elements[n].value).trim()))};
 const LEAD_OTHER=-1;
+let pendingFiles=[];
+function showPending(){const b=$('nfFiles');if(!b)return;b.innerHTML=pendingFiles.map((f,i)=>`<span>${esc(f.name)} <button type="button" data-unfile="${i}" aria-label="Remove ${esc(f.name)}">×</button></span>`).join('')}
+function addPending(list){list=list.filter(f=>f.size<=25e6);pendingFiles.push(...list);showPending();if(list.length)toast(`${list.length} file${list.length>1?'s':''} ready — saved with the order`)}
 function openNew(useDraft=true){
+ pendingFiles=[];
  const S=state.settings,nextWo=Math.max(124000,...state.workOrders.map(o=>o.wo))+1,draft=useDraft?readDraft():null;
  $('mbox').innerHTML=`<form id="nf" novalidate autocomplete="off"><div class="dh" style="padding-bottom:14px"><div class="top"><div style="margin-inline-end:auto"><h2>New work order</h2><p class="sub" id="procNote"></p></div><button type="button" id="mx">Cancel</button></div>${draft?`<div class="draft">Picked up where you left off (${esc(draft.savedAt)}) <button type="button" id="startOver">Start over</button></div>`:''}</div><div class="db">
  <div class="sec"><div class="grid"><div><label class="l" for="n-wo">W/O #</label><input id="n-wo" name="wo" value="${nextWo}" inputmode="numeric"></div><div><label class="l" for="n-client">Client</label><input id="n-client" name="client" list="nClients" placeholder="Start typing…"></div></div>
   <div style="margin-top:12px"><label class="l" for="n-desc">What are we making?</label><textarea id="n-desc" name="description" rows="2" placeholder="(6) Dory banners, (6) poles"></textarea></div>
   <div class="grid" style="margin-top:12px"><div><label class="l" for="n-project">Project</label><input id="n-project" name="project"></div><div><label class="l" for="n-city">City</label><input id="n-city" name="city"></div></div></div>
+ <div class="sec"><h3 style="display:flex;justify-content:space-between;align-items:center">Proofs &amp; files <button type="button" id="nfAdd" style="min-height:38px;padding:4px 12px;font-size:14px">+ Add</button></h3><div class="drop" id="nfDrop" style="margin:0;padding:12px"><span class="small">Drop comps, proofs or photos here, or tap + Add</span></div><div class="nf-files" id="nfFiles"></div></div>
  <div class="sec"><h3>Where does it go?</h3>${chips('route',ROUTES,'Install','data-n')}</div>
  <div class="sec"><h3>When is it due?</h3>
   <div><label class="l" for="n-job">Job type (lead-time sheet)</label><select id="n-job" name="job"><option value="">Choose the product…</option>${S.leadTimes.map((j,i)=>`<option value="${i}">${esc(j.label)} · ${leadText(j)}</option>`).join('')}<option value="${LEAD_OTHER}">Other / not on the sheet</option></select></div>
@@ -914,6 +1010,7 @@ async function onNewSubmit(e){
  if(location.hash!=='#schedule')location.hash='schedule';else render();
  toast(`W/O ${wo} added at line ${lineOf(o)}`);
  try{await DataAPI.createWorkOrder(o)}catch(x){toast('Could not save — '+x.message)}
+ const files=pendingFiles;pendingFiles=[];if(files.length)await addFiles(o,files);
  if(isFieldJob(o))notify('Install coordinator',`New ${o.route.toLowerCase()} order WO ${wo} (${o.client}), due ${fmtDate(due)}.`,o,true);
  if(rush&&!feeCharged)notify(`Sales rep (${o.rep})`,`WO ${wo} is a rush without the 30% fee — please enter a no-charge sales order to cover it.`,o,true);
 }
@@ -923,9 +1020,9 @@ async function onNewSubmit(e){
    ===================================================================== */
 function listFor(which){
  if(which==='installs'){
-  const a=state.workOrders.filter(o=>isFieldJob(o)&&isOpen(o)&&o.stage!=='Installed').sort((x,y)=>effDue(x).localeCompare(effDue(y)));
-  return{title:'Install & Delivery Schedule',head:['Due','W/O','Client','Project','City','Route','Ready?','Description','Install hrs','Rep','Rush','Status'],
-   rows:a.map(o=>[fmtDate(effDue(o)),o.wo,o.client,o.project,o.city,o.route,o.stage==='Production complete'?'READY':'In production',o.description,Math.round(installHours(o)*10)/10,o.rep,o.rush?'RUSH':'',left(o)<0?`${-left(o)} days late`:left(o)===0?'Due today':`${left(o)} days left`]),late:a.map(o=>left(o)<0),widths:[10,9,24,20,14,10,12,40,9,6,6,12]};
+  const day=ui.instTab==='day',a=day?dayJobs(ui.instDate):state.workOrders.filter(o=>fieldOpen(o)&&o.stage!=='Installed').sort((x,y)=>installDay(x).localeCompare(installDay(y)));
+  return{title:day?`Install Schedule ${dayTitle(ui.instDate)}`:'Install & Delivery Schedule',day,head:['W/O','Date','City','Client','Project','Description','Rep','Route','Crew','Truck','Start','Ready?'],
+   rows:a.map(o=>[o.wo,fmtDate(installDay(o)),o.city,o.client,o.project,o.description,o.rep,o.route.toUpperCase(),o.crew,o.truck,o.startTime,o.stage==='Production complete'||o.stage==='Installed'?'READY':'IN PRODUCTION']),colors:a.map(o=>crewOf(o.crew)?.color||''),late:a.map(o=>daysUntil(installDay(o))<0),widths:[9,9,16,24,22,44,6,10,18,7,7,14],foot:day?`Vehicles not in use or down for service: ${state.settings.dayNotes[ui.instDate]||''}`:''};
  }
  const a=schedule().filter(FILTERS.find(f=>f.key===ui.filter).test).filter(o=>!ui.rep||o.rep===ui.rep);
  return{title:'Production Schedule'+(ui.filter!=='all'?` — ${FILTERS.find(f=>f.key===ui.filter).label}`:''),head:['#','W/O','Received','Due','New due','Status','Client','Project','City','Description','Rep','Route','Stage','Rush','Billing',...DEPARTMENTS.map(d=>d.label),'Total hrs','Units','Sales','Install $'],
@@ -934,16 +1031,20 @@ function listFor(which){
 async function exportExcel(which){
  try{
   const X=await loadXLSX(),L=listFor(which),stampTxt=TODAY.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
-  const ws=X.utils.aoa_to_sheet([[`Fusion Sign & Design — ${L.title}`],[`Printed ${stampTxt} · ${L.rows.length} orders`],[],L.head,...L.rows]);
+  const ws=X.utils.aoa_to_sheet([[`Fusion Sign & Design — ${L.title}`],[`Printed ${stampTxt} · ${L.rows.length} orders`],[],L.head,...L.rows,...(L.foot?[[],[L.foot]]:[])]);
   ws['!cols']=L.widths.map(w=>({wch:w}));ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:8}}];ws['!autofilter']={ref:X.utils.encode_range({s:{r:3,c:0},e:{r:3+L.rows.length,c:L.head.length-1}})};
   ws['!margins']={left:.25,right:.25,top:.4,bottom:.4,header:.2,footer:.2};
   const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,which==='installs'?'Install schedule':'Production schedule');
-  X.writeFile(wb,`${L.title.split(' —')[0]} ${isoDate(TODAY)}.xlsx`);toast('Excel file downloaded');
+  X.writeFile(wb,L.day?`Install Schedule ${ui.instDate}.xlsx`:`${L.title.split(' —')[0]} ${isoDate(TODAY)}.xlsx`);toast('Excel file downloaded');
  }catch(e){toast(e.message)}
 }
 function printList(which){
- const L=listFor(which),cut=which==='installs'?L.head:L.head.filter((h,i)=>i<15||h==='Total hrs');
- const idx=cut.map(h=>L.head.indexOf(h));
+ const L=listFor(which);
+ if(which==='installs'&&L.day){
+  $('printArea').innerHTML=`<h1 class="band">${esc(L.title.toUpperCase())}</h1><table><thead><tr>${L.head.slice(0,11).map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${L.rows.map((r,i)=>`<tr>${r.slice(0,11).map((c,j)=>`<td${j===8?` class="crew" style="background:${L.colors[i]||'#fff'}"`:''}>${esc(c)}</td>`).join('')}</tr>`).join('')||'<tr><td colspan="11">No installs scheduled</td></tr>'}</tbody></table><p class="foot">${esc(L.foot)}</p>`;
+  return setTimeout(()=>window.print(),50);
+ }
+ const cut=which==='installs'?L.head:L.head.filter((h,i)=>i<15||h==='Total hrs'),idx=cut.map(h=>L.head.indexOf(h));
  $('printArea').innerHTML=`<h1>Fusion Sign &amp; Design — ${esc(L.title)}</h1><p>${TODAY.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})} · ${L.rows.length} orders</p><table><thead><tr>${cut.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${L.rows.map((r,i)=>`<tr class="${L.late[i]?'late':''}">${idx.map(j=>`<td>${esc(r[j])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
  setTimeout(()=>window.print(),50);
 }
@@ -1013,7 +1114,7 @@ async function runImport(){
 function bind(){
  $('mode').textContent=CONFIG.USE_API?'Live':'Demo data';$('mode').classList.toggle('live',CONFIG.USE_API);
  if(CONFIG.SHOW_ROLE_SWITCHER){$('demo').hidden=false;$('role').innerHTML=Object.entries(ROLES).map(([k,r])=>`<option value="${k}"${k===ui.role?' selected':''}>${r.label}</option>`).join('');$('demoNote').textContent=CONFIG.USE_API?'':'Sample data · saved in this browser'}
- $('role').onchange=e=>{ui.role=e.target.value;closeSheet();if(ui.role==='installer'||ui.role==='coordinator')location.hash='installs';render()};
+ $('role').onchange=e=>{ui.role=e.target.value;ui.instTab=ui.role==='installer'?'board':'day';closeSheet();if(ui.role==='installer'||ui.role==='coordinator')location.hash='installs';render()};
  window.addEventListener('hashchange',route);
  $('bell').onclick=e=>{e.stopPropagation();$('notes').classList.toggle('open')};
  document.addEventListener('click',e=>{if(!$('notes').contains(e.target))$('notes').classList.remove('open')});
@@ -1026,6 +1127,11 @@ function bind(){
  const openFrom=e=>{const r=e.target.closest('[data-id]');if(r)openSheet(r.dataset.id)};
  $('schedOut').addEventListener('click',openFrom);$('capjobs').addEventListener('click',openFrom);
  $('schedOut').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr.row'))openFrom(e)});
+ $('instTabs').addEventListener('click',e=>{const b=e.target.closest('[data-it]');if(b){ui.instTab=b.dataset.it;renderInstalls()}});
+ $('dayChips').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(b){ui.instDate=b.dataset.day;renderDay()}});
+ $('instDay').addEventListener('change',onPlanChange);
+ $('dayOut').addEventListener('click',e=>{const a=e.target.closest('[data-open]');if(a)openSheet(a.dataset.open)});
+ $('dayOut').addEventListener('keydown',e=>{const a=e.target.closest('[data-open]');if(a&&e.key==='Enter')openSheet(a.dataset.open)});
  $('lanes').addEventListener('click',e=>{const a=e.target.closest('[data-open]'),d=e.target.closest('[data-done]');if(a)openSheet(a.dataset.open);if(d)setStage(byId(d.dataset.done),'Installed')});
  $('weeks').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){ui.week=+b.dataset.w;renderCapacity()}});
  $('caps').addEventListener('change',async e=>{const k=e.target.dataset.cap;if(!k)return;state.settings.capacity[k]=Math.max(0,+e.target.value||0);renderCapacity();try{await DataAPI.saveSettings(state.settings)}catch(x){toast('Could not save — '+x.message)}});
@@ -1043,17 +1149,23 @@ function bind(){
   if(t.id==='mx')return $('nf')?askDiscard():closeNew();
   if(t.id==='keep')return restoreFoot();
   if(t.id==='discard'){saveDraft();return closeNew()}
+  if(t.id==='nfAdd'){$('fileIn').dataset.for='new';return $('fileIn').click()}
+  const uf=t.closest('[data-unfile]');if(uf){pendingFiles.splice(+uf.dataset.unfile,1);return showPending()}
+  if(t.closest('[data-crews-close]'))return closeNew();
+  if(t.id==='addCrew'){const n=$('newCrew').value.trim();if(!n)return $('newCrew').focus();state.settings.crews.push({name:n,color:CREW_COLORS[state.settings.crews.length%CREW_COLORS.length],truck:''});saveCrews();return openCrews()}
+  const dc=t.closest('[data-delcrew]');if(dc){state.settings.crews.splice(+dc.dataset.delcrew,1);saveCrews();return openCrews()}
+  const cc=t.closest('[data-color]');if(cc){state.settings.crews[+cc.dataset.crew].color=cc.dataset.color;saveCrews();return openCrews()}
   if(t.id==='startOver'){clearDraft();return openNew(false)}
   if(t.id==='impPick')return $('impFile').click();
   if(t.id==='impGo')return runImport();
  });
  $('modal').addEventListener('input',e=>{if(!$('nf'))return;saveDraft();if(e.target.name==='sales')updateLead(false)});
- $('modal').addEventListener('change',e=>{const n=e.target.name;if(e.target.id==='impFile'&&e.target.files[0])return readImport(e.target.files[0]);if(!$('nf'))return;if(n==='job'||n==='qty')updateLead(true);else if(n==='due')updateLead(false);saveDraft()});
+ $('modal').addEventListener('change',e=>{const n=e.target.name;if(e.target.dataset.crew!=null&&e.target.dataset.k){const c=state.settings.crews[+e.target.dataset.crew],old=c.name;c[e.target.dataset.k]=e.target.value.trim();if(e.target.dataset.k==='name')state.workOrders.forEach(o=>{if(o.crew===old)o.crew=c.name});saveCrews();return}if(e.target.id==='impFile'&&e.target.files[0])return readImport(e.target.files[0]);if(!$('nf'))return;if(n==='job'||n==='qty')updateLead(true);else if(n==='due')updateLead(false);saveDraft()});
  /* drag & drop: proofs onto the work order, Excel onto the import box */
- const dz=(e,on)=>{const d=e.target.closest('#drop,#impDrop');if(!d)return;e.preventDefault();d.classList.toggle('over',on)};
+ const dz=(e,on)=>{const d=e.target.closest('#drop,#impDrop,#nfDrop');if(!d)return;e.preventDefault();d.classList.toggle('over',on)};
  for(const root of [$('drawer'),$('modal')]){root.addEventListener('dragover',e=>dz(e,true));root.addEventListener('dragleave',e=>dz(e,false));
-  root.addEventListener('drop',e=>{const d=e.target.closest('#drop,#impDrop');if(!d)return;e.preventDefault();d.classList.remove('over');const files=[...e.dataTransfer.files];if(!files.length)return;if(d.id==='impDrop')readImport(files[0]);else{const o=byId(ui.openId);if(o)addFiles(o,files)}})}
- document.addEventListener('click',e=>{const x=e.target.closest('[data-export]'),p=e.target.closest('[data-print]'),im=e.target.closest('[data-import]');if(x)exportExcel(x.dataset.export);if(p)printList(p.dataset.print);if(im)openImport()});
+  root.addEventListener('drop',e=>{const d=e.target.closest('#drop,#impDrop,#nfDrop');if(!d)return;e.preventDefault();d.classList.remove('over');const files=[...e.dataTransfer.files];if(!files.length)return;if(d.id==='impDrop')readImport(files[0]);else if(d.id==='nfDrop')addPending(files);else{const o=byId(ui.openId);if(o)addFiles(o,files)}})}
+ document.addEventListener('click',e=>{const x=e.target.closest('[data-export]'),p=e.target.closest('[data-print]'),im=e.target.closest('[data-import]');if(x)exportExcel(x.dataset.export);if(p)printList(p.dataset.print);if(im)openImport();if(e.target.closest('[data-crews]'))openCrews()});
  $('modal').addEventListener('submit',onNewSubmit);
 }
 async function boot(){
